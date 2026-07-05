@@ -39,9 +39,9 @@
     </div>
   `;
 
-  // Inject cup container into the menu section
+  // Inject cup container into the menu section (prevent duplicates)
   const menuSection = document.getElementById('menu');
-  if (menuSection) {
+  if (menuSection && !document.getElementById('coffee-cup-container')) {
     menuSection.insertAdjacentHTML('beforeend', cupHTML);
   }
 

@@ -379,14 +379,6 @@
       }
     }
 
-    let scrollOffset = 0;
-    if (scrollUnlocked) {
-      // Linked to the scroll progress (from 0 to 300px)
-      // When scroll is 0, offset is 0 (resting on table)
-      // When scroll is 300, offset is 6.5 (high in the sky, out of view)
-      scrollOffset = Math.min(1.0, lenis.scroll / 300) * 6.5;
-    }
-
     for (let i = 0; i < beans.length; i++) {
       const b = beans[i];
 
@@ -436,7 +428,7 @@
         }
       }
 
-      dummy.position.set(b.x, b.y + scrollOffset, b.z);
+      dummy.position.set(b.x, b.y, b.z);
       dummy.rotation.set(b.rx, b.ry, b.rz);
       dummy.updateMatrix();
       beanMesh.setMatrixAt(i, dummy.matrix);

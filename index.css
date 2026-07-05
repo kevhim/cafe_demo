@@ -184,7 +184,7 @@ html.lenis, html.lenis body {
 
 #hero {
   position: relative;
-  overflow: hidden;   /* clips canvas to hero section bounds */
+  /* no overflow:hidden — it clips the hero title */
 }
 
 #hero #hero-canvas {
@@ -197,7 +197,7 @@ html.lenis, html.lenis body {
 
 #hero .content-wrapper {
   position: relative;
-  z-index: 5;   /* above canvas (z-index:2) */
+  z-index: 20;  /* well above canvas z-index:2 */
 }
 
 .hero-title {

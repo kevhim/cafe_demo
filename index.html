@@ -237,8 +237,8 @@
     beanMesh.count = beans.length;
   }
 
-  // First 20 beans fall immediately on page load
-  spawnBatch(20);
+  // 5 beans on load to hint at the effect — scroll triggers the rest
+  spawnBatch(5);
 
   // ── Scroll-linked spawning via Lenis (Phase 2) ────────────────────────────────
   // Every 140px of forward scroll → 1 batch of 10 beans. Back-scroll safe.

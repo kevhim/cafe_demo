@@ -240,10 +240,11 @@
   function spawnBatch(n) {
     const count = Math.min(n != null ? n : BATCH_SIZE, MAX_BEANS - beans.length);
     for (let i = 0; i < count; i++) {
-      // Perspective tabletop coordinate boundaries (Z depth from background -3.5 to foreground 2.2)
-      const z = (Math.random() - 0.5) * 5.7 - 0.65;
-      const zFactor = (4.2 - z) / 4.2; // perspective width adjustment factor
-      const x = (Math.random() - 0.5) * 2.2 * camera.aspect * zFactor;
+      // Perspective tabletop Z coordinates (depth from background -4.8 to foreground 3.0)
+      const z = (Math.random() - 0.5) * 7.8 - 0.9;
+      // Exact frustum half-width at depth z: (camera_z - z) * tan(fov/2) * aspect
+      const xBound = (4.2 - z) * 0.637 * camera.aspect;
+      const x = (Math.random() - 0.5) * 1.95 * xBound;
       const y = 4.5 + Math.random() * 2.5; // drop from above
 
       beans.push({
@@ -251,7 +252,7 @@
         y:   y,
         z:   z,
         vx:  (Math.random() - 0.5) * 0.03,
-        vy:  -(0.02 + Math.random() * 0.03), // initial drop speed
+        vy:  -(0.02 + Math.random() * 0.03),
         vz:  (Math.random() - 0.5) * 0.03,
         rx:  Math.random() * Math.PI * 2,
         ry:  Math.random() * Math.PI * 2,
@@ -346,8 +347,7 @@
         b.avx *= DAMPING; b.avy *= DAMPING; b.avz *= DAMPING;
 
         // Keep beans inside side boundaries (perspective trapezoidal borders)
-        const zFactor = (4.2 - b.z) / 4.2;
-        const xBound  = 1.1 * camera.aspect * zFactor;
+        const xBound = (4.2 - b.z) * 0.637 * camera.aspect;
         if (b.x < -xBound) { b.x = -xBound; b.vx = -b.vx * 0.5; }
         if (b.x >  xBound) { b.x =  xBound; b.vx = -b.vx * 0.5; }
 
@@ -380,10 +380,9 @@
           b.z += (dz / dist) * f;
           
           // Clamp to table limits
-          const zFactor = (4.2 - b.z) / 4.2;
-          const xBound  = 1.1 * camera.aspect * zFactor;
+          const xBound = (4.2 - b.z) * 0.637 * camera.aspect;
           b.x = Math.max(-xBound, Math.min(xBound, b.x));
-          b.z = Math.max(-3.5, Math.min(2.2, b.z));
+          b.z = Math.max(-4.8, Math.min(3.0, b.z));
         }
       }
 

@@ -30,7 +30,6 @@
         <h1 class="hero-title">CAFE SLOW</h1>
         <p class="hero-subtitle">Crafted Coffee, Curated Spaces</p>
         <div class="scroll-indicator">
-          <span>Scroll to Slow Down</span>
           <div class="indicator-line"></div>
         </div>
       </div>
@@ -104,6 +103,13 @@
   // Lock scroll immediately on page load to let the beans fall first
   lenis.stop();
 
+  // Force scroll to the top of the page on load
+  if (history.scrollRestoration) {
+    history.scrollRestoration = 'manual';
+  }
+  window.scrollTo(0, 0);
+  lenis.scrollTo(0, { immediate: true });
+
   document.querySelectorAll('.nav-link').forEach(link => {
     link.addEventListener('click', e => {
       e.preventDefault();
@@ -137,11 +143,7 @@
     ).join('');
   }
 
-  // Set initial scroll indicator text to show it's locked
-  const indicatorText = document.querySelector('.scroll-indicator span');
-  if (indicatorText) {
-    indicatorText.textContent = 'Scroll to Pour (0/150)';
-  }
+
 
   // ── Scene ────────────────────────────────────────────────────────────────────
   const FOV      = 65;
@@ -311,11 +313,6 @@
     scrollUnlocked = true;
     clearTimeout(forceUnlockTimer);
     lenis.start();
-    const txt = document.querySelector('.scroll-indicator span');
-    if (txt) {
-      txt.textContent = 'Scroll to Explore';
-      gsap.fromTo(txt, { opacity: 0.4 }, { opacity: 1, duration: 0.8 });
-    }
   }
 
   // ── Scroll-linked spawning via scroll attempts (while locked) ──────────────────
@@ -326,14 +323,6 @@
         spawnBatch(40);
       } else {
         spawnBatch(15);
-      }
-      const txt = document.querySelector('.scroll-indicator span');
-      if (txt) {
-        if (beans.length === MAX_BEANS) {
-          txt.textContent = 'Settling...';
-        } else {
-          txt.textContent = `Scroll to Pour (${beans.length}/150)`;
-        }
       }
     }
   }

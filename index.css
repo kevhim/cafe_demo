@@ -183,6 +183,25 @@ html.lenis, html.lenis body {
 }
 
 /* Hero Section Specifics */
+#hero {
+  position: relative;
+}
+
+#hero .content-wrapper {
+  position: relative;
+  z-index: 2;
+}
+
+#hero-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
 .hero-title {
   font-family: var(--font-heading);
   font-weight: 700;
@@ -190,6 +209,11 @@ html.lenis, html.lenis body {
   letter-spacing: 0.18em;
   margin-bottom: 1.5rem;
   opacity: 0.95;
+}
+
+.hero-title .letter {
+  display: inline-block;
+  white-space: pre;
 }
 
 .hero-subtitle {

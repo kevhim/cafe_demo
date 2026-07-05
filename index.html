@@ -4,32 +4,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cafe Slow — Crafted Coffee, Curated Spaces</title>
-  <meta name="description" content="Cafe Slow — a sanctuary for digital nomads, dreamers, and slow-living enthusiasts. Crafted coffee, curated spaces.">
-
+  <meta name="description" content="Cafe Slow — a sanctuary for digital nomads, dreamers, and slow-living enthusiasts.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="index.css">
 </head>
 <body>
 
-  <!-- Global Navigation -->
   <header class="nav-header">
     <div class="logo">CAFE SLOW</div>
     <nav class="nav-menu">
       <a href="#hero"        class="nav-link">Home</a>
       <a href="#menu"        class="nav-link">Menu</a>
-      <a href="#ambience"   class="nav-link">Ambience</a>
-      <a href="#philosophy" class="nav-link">Philosophy</a>
-      <a href="#contact"    class="nav-link">Contact</a>
+      <a href="#ambience"    class="nav-link">Ambience</a>
+      <a href="#philosophy"  class="nav-link">Philosophy</a>
+      <a href="#contact"     class="nav-link">Contact</a>
     </nav>
   </header>
 
-  <!-- Main Scroll Container -->
   <main id="scroll-container">
 
-    <!-- Hero Section -->
     <section id="hero" class="panel theme-espresso">
       <div class="content-wrapper hero-content">
         <h1 class="hero-title">CAFE SLOW</h1>
@@ -41,7 +36,6 @@
       </div>
     </section>
 
-    <!-- Menu Section -->
     <section id="menu" class="panel theme-cream">
       <div class="content-wrapper">
         <h2 class="section-title">Curated Menu</h2>
@@ -53,7 +47,6 @@
       </div>
     </section>
 
-    <!-- Ambience Section -->
     <section id="ambience" class="panel theme-terracotta">
       <div class="content-wrapper">
         <h2 class="section-title">The Ambience</h2>
@@ -61,7 +54,6 @@
       </div>
     </section>
 
-    <!-- Philosophy Section -->
     <section id="philosophy" class="panel theme-charcoal">
       <div class="content-wrapper">
         <h2 class="section-title">Our Philosophy</h2>
@@ -69,7 +61,6 @@
       </div>
     </section>
 
-    <!-- Contact Section -->
     <section id="contact" class="panel theme-sage">
       <div class="content-wrapper">
         <h2 class="section-title">Find Us</h2>
@@ -79,243 +70,282 @@
 
   </main>
 
-  <!-- CDN Dependencies -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 
   <script>
-    // ── GSAP + Lenis setup ───────────────────────────────────────────────────
-    gsap.registerPlugin(ScrollTrigger);
+  // ─── Lenis + GSAP ────────────────────────────────────────────────────────────
+  gsap.registerPlugin(ScrollTrigger);
 
-    const lenis = new Lenis({
-      duration:    1.8,
-      easing:      (t) => 1 - Math.pow(1 - t, 4),
-      smoothWheel: true,
-      smoothTouch: false,
-    });
+  const lenis = new Lenis({
+    duration:    1.8,
+    easing:      t => 1 - Math.pow(1 - t, 4),
+    smoothWheel: true,
+    smoothTouch: false,
+  });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
 
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((time) => { lenis.raf(time * 1000); });
-    gsap.ticker.lagSmoothing(0);
-
-    // Smooth nav clicks
-    document.querySelectorAll('.nav-link').forEach(link => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const target = document.querySelector(link.getAttribute('href'));
-        if (target) lenis.scrollTo(target, { duration: 2.0, easing: (t) => 1 - Math.pow(1 - t, 4) });
-      });
-    });
-
-    // Nav color swap on light sections
-    function updateHeaderColor() {
-      const logo  = document.querySelector('.logo');
-      const links = document.querySelectorAll('.nav-link');
-      let light = false;
-      document.querySelectorAll('.panel').forEach(panel => {
-        const r = panel.getBoundingClientRect();
-        if (r.top <= 50 && r.bottom >= 50) {
-          if (panel.classList.contains('theme-cream') || panel.classList.contains('theme-sage')) light = true;
-        }
-      });
-      logo.classList.toggle('dark-text', light);
-      links.forEach(l => l.classList.toggle('dark-text', light));
-    }
-    window.addEventListener('scroll', updateHeaderColor);
-    updateHeaderColor();
-
-    // ── Three.js Hero Canvas ─────────────────────────────────────────────────
-
-    // 1. Split hero letters into individual spans
-    const heroTitle = document.querySelector('.hero-title');
-    if (heroTitle) {
-      heroTitle.innerHTML = heroTitle.textContent.trim().split('').map(ch =>
-        ch === ' ' ? '<span class="space">&nbsp;</span>' : `<span class="letter">${ch}</span>`
-      ).join('');
-    }
-
-    // 2. Create WebGL renderer + scene
-    let W = window.innerWidth;
-    let H = window.innerHeight;
-
-    const scene    = new THREE.Scene();
-    const camera   = new THREE.OrthographicCamera(0, W, H, 0, 0.1, 1000);
-    camera.position.z = 10;
-
-    const canvas   = document.createElement('canvas');
-    canvas.id      = 'hero-canvas';
-    document.body.appendChild(canvas);
-
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
-    renderer.setSize(W, H);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-    // Apply positioning AFTER setSize() — Three.js setSize() rewrites inline width/height
-    // but does NOT reset position/top/left/z-index when set separately like this:
-    Object.assign(canvas.style, {
-      position:      'fixed',
-      top:           '0',
-      left:          '0',
-      zIndex:        '5',
-      pointerEvents: 'none',
-    });
-
-    // 3. Particle geometry
-    const MAX  = 2000;
-    const particles = [];
-    const geo  = new THREE.BufferGeometry();
-    const pArr = new Float32Array(MAX * 3);  // positions
-    const cArr = new Float32Array(MAX * 3);  // colors
-
-    const palette = [
-      new THREE.Color('#b8845a'),
-      new THREE.Color('#d4a07a'),
-      new THREE.Color('#c99b72'),
-      new THREE.Color('#a06a3c'),
-      new THREE.Color('#e8c9a0'),
-      new THREE.Color('#c08a7c'),
-    ];
-
-    for (let i = 0; i < MAX; i++) {
-      pArr[i*3] = pArr[i*3+1] = -9999; pArr[i*3+2] = 0;
-      const c = palette[i % palette.length];
-      cArr[i*3] = c.r; cArr[i*3+1] = c.g; cArr[i*3+2] = c.b;
-    }
-
-    geo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
-    geo.setAttribute('color',    new THREE.BufferAttribute(cArr, 3));
-
-    const mat = new THREE.PointsMaterial({
-      size:            8,
-      vertexColors:    true,
-      transparent:     true,
-      opacity:         0.92,
-      sizeAttenuation: false,
-    });
-
-    scene.add(new THREE.Points(geo, mat));
-
-    // 4. Letter bounding boxes (DOM → ortho-space)
-    let letterBounds = [];
-    function refreshBounds() {
-      letterBounds = Array.from(document.querySelectorAll('.letter')).map(el => {
-        const r = el.getBoundingClientRect();
-        return { left: r.left, right: r.right, top: H - r.top, bottom: H - r.bottom };
-      });
-    }
-    // Delay to let fonts/layout settle
-    setTimeout(refreshBounds, 300);
-
-    // 5. Spawn a particle
-    let activeCount = 0;
-    function spawn() {
-      const idx = activeCount % MAX;
-      particles[idx] = {
-        x:  Math.random() * W,
-        y:  H + 12,
-        vx: (Math.random() - 0.5) * 2.0,
-        vy: -(Math.random() * 2.0 + 1.5),
-        landed: false,
-      };
-      activeCount++;
-    }
-
-    // Spawn 200 particles immediately — visible right away
-    for (let i = 0; i < 200; i++) spawn();
-
-    // 6. Scroll lock + gesture-to-particle
-    let scrollLocked = true;
-    let landedCount  = 0;
-    const THRESHOLD  = 250;
-
-    lenis.stop();
-
-    function onLand() {
-      if (!scrollLocked) return;
-      landedCount++;
-      if (landedCount >= THRESHOLD) {
-        scrollLocked = false;
-        lenis.start();
-        // Move canvas into #hero so it scrolls with the section
-        Object.assign(canvas.style, { position: 'absolute', zIndex: '1' });
-        document.getElementById('hero').appendChild(canvas);
-        const si = document.querySelector('.scroll-indicator');
-        if (si) gsap.to(si, { opacity: 0, duration: 0.6 });
-      }
-    }
-
-    window.addEventListener('wheel', (e) => {
-      if (!scrollLocked) return;
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', e => {
       e.preventDefault();
-      const n = Math.min(Math.ceil(Math.abs(e.deltaY) / 6), 15);
-      for (let i = 0; i < n; i++) spawn();
-    }, { passive: false });
+      const el = document.querySelector(link.getAttribute('href'));
+      if (el) lenis.scrollTo(el, { duration: 2.0, easing: t => 1 - Math.pow(1 - t, 4) });
+    });
+  });
 
-    let lastY = 0;
-    window.addEventListener('touchstart', (e) => { lastY = e.touches[0].clientY; }, { passive: true });
-    window.addEventListener('touchmove',  (e) => {
-      if (!scrollLocked) return;
-      e.preventDefault();
-      const n = Math.min(Math.ceil(Math.abs(lastY - e.touches[0].clientY) / 4), 10);
-      for (let i = 0; i < n; i++) spawn();
-      lastY = e.touches[0].clientY;
-    }, { passive: false });
+  function updateHeaderColor() {
+    const logo  = document.querySelector('.logo');
+    const links = document.querySelectorAll('.nav-link');
+    let light = false;
+    document.querySelectorAll('.panel').forEach(p => {
+      const r = p.getBoundingClientRect();
+      if (r.top <= 50 && r.bottom >= 50 &&
+          (p.classList.contains('theme-cream') || p.classList.contains('theme-sage'))) light = true;
+    });
+    logo.classList.toggle('dark-text', light);
+    links.forEach(l => l.classList.toggle('dark-text', light));
+  }
+  window.addEventListener('scroll', updateHeaderColor);
+  updateHeaderColor();
 
-    // 7. Physics loop
-    function physics() {
-      const attr = geo.getAttribute('position');
-      for (let i = 0; i < MAX; i++) {
-        const p = particles[i];
-        if (!p) continue;
-        if (!p.landed) {
-          p.vy -= 0.08;
-          p.vx *= 0.99;
-          const nx = p.x + p.vx;
-          const ny = p.y + p.vy;
-          let hit = false;
-          for (const b of letterBounds) {
-            if (nx >= b.left && nx <= b.right && p.y >= b.top && ny <= b.top) {
-              p.landed = true; p.y = b.top; p.vx = 0; p.vy = 0;
-              hit = true; onLand(); break;
-            }
-          }
-          if (!hit) { p.x = nx; p.y = ny; }
-          if (p.y < -10) {
-            p.x = Math.random() * W; p.y = H + 12;
-            p.vx = (Math.random() - 0.5) * 2; p.vy = -(Math.random() * 2 + 1.5);
-            p.landed = false;
-          }
+  // ─── Three.js Coffee Bean Shower ─────────────────────────────────────────────
+
+  // ── Phase 0 Diagnosis (self-documented) ──────────────────────────────────────
+  // Previous code used THREE.Points (2D pixels) — replaced with InstancedMesh.
+  // renderer.setSize() overwrote canvas.style — now applied AFTER setSize().
+  // OrthographicCamera gave no frustum formula — replaced with PerspectiveCamera.
+  // No pointer/raycaster existed — added in Phase 3.
+  // No scroll-linked spawning existed — added via lenis.on('scroll') threshold logic.
+
+  // ── Phase 1: Scene + Camera + Full-Viewport Frustum ─────────────────────────
+
+  // Split hero title into letter spans (for future collision use / layout)
+  const heroTitle = document.querySelector('.hero-title');
+  if (heroTitle) {
+    heroTitle.innerHTML = heroTitle.textContent.trim().split('').map(ch =>
+      ch === ' ' ? '<span class="space">&nbsp;</span>' : `<span class="letter">${ch}</span>`
+    ).join('');
+  }
+
+  const FOV = 60;
+  const CAMERA_Z = 8; // camera distance from the bean plane (z=0)
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(FOV, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.z = CAMERA_Z;
+
+  // Frustum width/height at z=0 — the ONLY correct way to span the full viewport
+  // visibleHeight = 2 * tan(fov/2) * distance
+  function frustum() {
+    const vH = 2 * Math.tan((FOV / 2) * Math.PI / 180) * CAMERA_Z;
+    const vW = vH * camera.aspect;
+    return { vH, vW, floor: -vH / 2 + 0.1, spawnY: vH / 2 + 0.8 };
+  }
+
+  // Canvas — created BEFORE renderer so we can pass it in
+  const canvas = document.createElement('canvas');
+  canvas.id = 'hero-canvas';
+  document.body.appendChild(canvas);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+  // Apply positioning AFTER setSize() — setSize rewrites canvas width/height attrs,
+  // but does NOT touch position/top/left/zIndex when set as separate properties.
+  canvas.style.position      = 'fixed';
+  canvas.style.top           = '0';
+  canvas.style.left          = '0';
+  canvas.style.zIndex        = '5';
+  canvas.style.pointerEvents = 'none';
+
+  // Lighting (needed for MeshStandardMaterial on beans)
+  scene.add(new THREE.AmbientLight(0xfff8f0, 0.7));
+  const sun = new THREE.DirectionalLight(0xffd9aa, 1.4);
+  sun.position.set(3, 6, 4);
+  scene.add(sun);
+
+  // ── InstancedMesh — coffee beans ────────────────────────────────────────────
+  const MAX_BEANS  = 180;  // assumption: 180 cap gives smooth 60fps
+  const BATCH_SIZE = 10;   // beans per scroll threshold crossing
+
+  // Coffee bean = flattened sphere (oval disc shape)
+  const beanGeo = new THREE.SphereGeometry(0.14, 12, 8);
+  beanGeo.scale(1.0, 0.55, 0.72); // flatten into oval bean shape
+
+  const beanMat = new THREE.MeshStandardMaterial({
+    color:     0x3a2415,  // dark espresso brown
+    roughness: 0.85,
+    metalness: 0.05,
+  });
+
+  const beanMesh = new THREE.InstancedMesh(beanGeo, beanMat, MAX_BEANS);
+  beanMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  beanMesh.frustumCulled = false; // prevent instances from popping
+  scene.add(beanMesh);
+
+  // Hide all instances initially by placing them off-screen
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < MAX_BEANS; i++) {
+    dummy.position.set(0, -9999, 0);
+    dummy.updateMatrix();
+    beanMesh.setMatrixAt(i, dummy.matrix);
+  }
+  beanMesh.count = 0; // only render active beans
+
+  // Bean state — one entry per active bean
+  // Each: { x, y, z, vx, vy, vz, rx, ry, rz, avx, avy, avz, settled }
+  const beans = [];
+
+  function spawnBatch() {
+    const { vW, spawnY } = frustum();
+    const n = Math.min(BATCH_SIZE, MAX_BEANS - beans.length);
+    if (n <= 0) return;
+    for (let i = 0; i < n; i++) {
+      beans.push({
+        // Phase 1: X spans full frustum width — not a narrow hardcoded range
+        x:  (Math.random() - 0.5) * vW,
+        y:  spawnY + Math.random() * 1.2, // stagger entry slightly above top
+        z:  (Math.random() - 0.5) * 0.4, // slight z depth variation for 3D look
+        vx: (Math.random() - 0.5) * 0.018,
+        vy: -(0.018 + Math.random() * 0.022), // fall velocity
+        vz: (Math.random() - 0.5) * 0.006,
+        rx: Math.random() * Math.PI * 2,
+        ry: Math.random() * Math.PI * 2,
+        rz: Math.random() * Math.PI * 2,
+        avx: (Math.random() - 0.5) * 0.06,  // tumble
+        avy: (Math.random() - 0.5) * 0.06,
+        avz: (Math.random() - 0.5) * 0.04,
+        settled: false,
+      });
+    }
+    beanMesh.count = beans.length;
+  }
+
+  // Spawn first batch immediately so hero isn't empty on load
+  spawnBatch();
+
+  // ── Phase 2: Scroll-linked batch spawning via Lenis ──────────────────────────
+  // Assumption: SCROLL_THRESHOLD = 160px per batch (within the 150-200 spec)
+  const SCROLL_THRESHOLD = 160;
+  let   lastSpawnAt = 0; // the scroll position at which we last spawned
+
+  lenis.on('scroll', e => {
+    // Threshold crossing: only triggers going forward (e.scroll increases)
+    // Scrolling back up never fires this because e.scroll < lastSpawnAt + THRESHOLD
+    while (e.scroll - lastSpawnAt >= SCROLL_THRESHOLD && beans.length < MAX_BEANS) {
+      spawnBatch();
+      lastSpawnAt += SCROLL_THRESHOLD;
+    }
+  });
+
+  // ── Phase 3: Pointer interaction ─────────────────────────────────────────────
+  // Assumption: REPULSION_RADIUS = 1.3 world units; force = 0.05/distance
+  const REPULSION_RADIUS = 1.3;
+  const REPULSION_FORCE  = 0.05;
+
+  const raycaster    = new THREE.Raycaster();
+  const ndcPointer   = new THREE.Vector2(-9999, -9999);
+  const pointerWorld = new THREE.Vector3();
+  // Plane at z=0 — where most beans rest (slight z variation ±0.2)
+  const beanPlane    = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  let   pointerActive = false;
+
+  window.addEventListener('pointermove', e => {
+    ndcPointer.x =  (e.clientX / window.innerWidth)  * 2 - 1;
+    ndcPointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(ndcPointer, camera);
+    raycaster.ray.intersectPlane(beanPlane, pointerWorld);
+    pointerActive = true;
+  });
+
+  window.addEventListener('pointerleave', () => { pointerActive = false; });
+
+  // ── Physics constants ────────────────────────────────────────────────────────
+  const GRAVITY  = 0.0028;
+  const DAMPING  = 0.91;
+
+  // ── Single render loop — physics + repulsion + render ───────────────────────
+  function tick() {
+    requestAnimationFrame(tick);
+
+    const { floor, vW } = frustum();
+
+    for (let i = 0; i < beans.length; i++) {
+      const b = beans[i];
+
+      if (!b.settled) {
+        // Gravity + air resistance
+        b.vy  -= GRAVITY;
+        b.x   += b.vx;
+        b.y   += b.vy;
+        b.z   += b.vz;
+        b.rx  += b.avx;
+        b.ry  += b.avy;
+        b.rz  += b.avz;
+        b.avx *= DAMPING;
+        b.avy *= DAMPING;
+        b.avz *= DAMPING;
+
+        // Floor collision — bean settles
+        if (b.y <= floor) {
+          b.y      = floor;
+          b.vy     = 0;
+          b.vx    *= 0.25; // bounce-slide friction
+          b.avx   *= 0.3;
+          b.avy   *= 0.3;
+          b.settled = true;
         }
-        attr.setXYZ(i, p.x, p.y, 0);
+      } else if (pointerActive) {
+        // Phase 3: repulsion — only settled beans are pushed
+        const dx   = b.x - pointerWorld.x;
+        const dy   = b.y - pointerWorld.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < REPULSION_RADIUS && dist > 0.001) {
+          const force = REPULSION_FORCE * (1 - dist / REPULSION_RADIUS);
+          b.x += (dx / dist) * force;
+          b.y += (dy / dist) * force;
+          // Clamp so beans don't fly off the frustum edges
+          b.x  = Math.max(-vW / 2, Math.min(vW / 2, b.x));
+        }
       }
-      attr.needsUpdate = true;
+
+      // Write matrix to InstancedMesh
+      dummy.position.set(b.x, b.y, b.z);
+      dummy.rotation.set(b.rx, b.ry, b.rz);
+      dummy.updateMatrix();
+      beanMesh.setMatrixAt(i, dummy.matrix);
     }
 
-    // 8. Resize
-    window.addEventListener('resize', () => {
-      W = window.innerWidth; H = window.innerHeight;
-      renderer.setSize(W, H);
-      // Re-apply position after setSize rewrites canvas style
-      if (scrollLocked) {
-        Object.assign(canvas.style, { position: 'fixed', top: '0', left: '0', zIndex: '5' });
-      }
-      camera.right = W; camera.top = H; camera.updateProjectionMatrix();
-      refreshBounds();
-      particles.length = 0; activeCount = 0;
-      const a = geo.getAttribute('position');
-      for (let i = 0; i < MAX; i++) a.setXYZ(i, -9999, -9999, 0);
-      a.needsUpdate = true;
-      for (let i = 0; i < 200; i++) spawn();
-    });
+    beanMesh.instanceMatrix.needsUpdate = true;
+    renderer.render(scene, camera);
+  }
 
-    // 9. Animate
-    (function tick() {
-      physics();
-      renderer.render(scene, camera);
-      requestAnimationFrame(tick);
-    })();
+  tick();
+
+  // ── Resize handler ───────────────────────────────────────────────────────────
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    // Re-apply position — setSize may reset inline styles in some browsers
+    canvas.style.position = 'fixed';
+    canvas.style.top      = '0';
+    canvas.style.left     = '0';
+    canvas.style.zIndex   = '5';
+  });
+
+  // ── Cleanup on page unload (dispose Three.js resources) ─────────────────────
+  window.addEventListener('beforeunload', () => {
+    beanGeo.dispose();
+    beanMat.dispose();
+    renderer.dispose();
+  });
 
   </script>
 </body>

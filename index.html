@@ -6,7 +6,7 @@
   <title>Cafe Slow — Crafted Coffee, Curated Spaces</title>
   
   <!-- Preloads -->
-  <link rel="preload" href="index.css" as="style">
+  <link rel="preload" href="index.css?v=1.1" as="style">
   
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
   
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="index.css">
+  <link rel="stylesheet" href="index.css?v=1.1">
 </head>
 <body>
 
@@ -91,6 +91,9 @@
 
   <!-- App Initialization script -->
   <script>
+    // Register GSAP plugins
+    gsap.registerPlugin(ScrollTrigger);
+
     // Initialize Lenis Smooth Scroll
     const lenis = new Lenis({
       duration: 1.8,                  // Heavy/slow feel (D-02)
@@ -122,6 +125,41 @@
         }
       });
     });
+
+    // Check and update header theme based on active panel contrast
+    function updateHeaderColor() {
+      const headerHeight = 50; // The visual threshold zone
+      const logo = document.querySelector('.nav-header .logo');
+      const links = document.querySelectorAll('.nav-header .nav-link');
+      
+      let currentLightBg = false;
+      
+      document.querySelectorAll('.panel').forEach((panel) => {
+        const rect = panel.getBoundingClientRect();
+        // If the panel covers the header threshold zone (top is above/at header, bottom is below header)
+        if (rect.top <= headerHeight && rect.bottom >= headerHeight) {
+          if (panel.classList.contains('theme-cream') || panel.classList.contains('theme-sage')) {
+            currentLightBg = true;
+          }
+        }
+      });
+      
+      console.log('updateHeaderColor: currentLightBg =', currentLightBg);
+      
+      if (currentLightBg) {
+        logo.classList.add('dark-text');
+        links.forEach(link => link.classList.add('dark-text'));
+      } else {
+        logo.classList.remove('dark-text');
+        links.forEach(link => link.classList.remove('dark-text'));
+      }
+    }
+
+    // Run update on native scroll event
+    window.addEventListener('scroll', updateHeaderColor);
+
+    // Initial check on page load
+    updateHeaderColor();
   </script>
 </body>
 </html>

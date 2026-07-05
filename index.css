@@ -64,7 +64,7 @@ html.lenis, html.lenis body {
   pointer-events: none;
 }
 
-/* Global Blend Navigation Header */
+/* Global Navigation Header */
 .nav-header {
   position: fixed;
   top: 0;
@@ -75,7 +75,7 @@ html.lenis, html.lenis body {
   align-items: center;
   padding: 2.5rem 4rem;
   z-index: 1000;
-  pointer-events: none; /* Clicks pass through header container */
+  pointer-events: none; /* Clicks pass through container */
 }
 
 .nav-header .logo {
@@ -83,10 +83,14 @@ html.lenis, html.lenis body {
   font-weight: 700;
   font-size: 1.5rem;
   letter-spacing: 0.15em;
-  color: #ffffff; /* Must be pure white for difference blending */
-  mix-blend-mode: difference;
+  color: #ffffff;
   pointer-events: auto;
   user-select: none;
+  transition: color 0.4s ease;
+}
+
+.nav-header .logo.dark-text {
+  color: var(--bg-espresso); /* Dark brown color */
 }
 
 .nav-header .nav-menu {
@@ -102,10 +106,13 @@ html.lenis, html.lenis body {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   text-decoration: none;
-  color: #ffffff; /* Must be pure white for difference blending */
-  mix-blend-mode: difference;
-  transition: opacity 0.3s ease;
+  color: #ffffff;
+  transition: color 0.4s ease, opacity 0.3s ease;
   position: relative;
+}
+
+.nav-header .nav-link.dark-text {
+  color: var(--bg-espresso); /* Dark brown color */
 }
 
 .nav-header .nav-link::after {
@@ -115,7 +122,7 @@ html.lenis, html.lenis body {
   left: 0;
   width: 100%;
   height: 1px;
-  background-color: #ffffff;
+  background-color: currentColor; /* Inherit the text color dynamically */
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.3s ease;
@@ -138,7 +145,6 @@ html.lenis, html.lenis body {
   justify-content: center;
   align-items: center;
   padding: 6rem 2rem;
-  position: relative;
 }
 
 .content-wrapper {

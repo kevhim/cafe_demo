@@ -4,6 +4,7 @@
 (function() {
   let spillSVG;
   let spillCircle;
+  let maskCircle;
   let scrollTriggerInstance;
 
   function initSpill() {
@@ -31,6 +32,12 @@
               <!-- DisplacementMap deforms the circle outline into liquid ripples -->
               <feDisplacementMap in="SourceGraphic" in2="noise" scale="90" xChannelSelector="R" yChannelSelector="G" />
             </filter>
+            
+            <!-- Global SVG Mask used for text contrast reaction -->
+            <mask id="coffee-spill-mask" maskUnits="userSpaceOnUse">
+              <rect width="${w}" height="${h}" fill="black" />
+              <circle id="mask-circle" cx="${cx}" cy="${cy}" r="0" fill="white" filter="url(#coffee-liquid-filter)" />
+            </mask>
           </defs>
           <circle id="spill-circle" cx="${cx}" cy="${cy}" r="0" fill="#3b2214" filter="url(#coffee-liquid-filter)" />
         </svg>
@@ -44,6 +51,7 @@
 
     spillSVG = document.querySelector('.coffee-spill-svg');
     spillCircle = document.getElementById('spill-circle');
+    maskCircle = document.getElementById('mask-circle');
 
     setupScrollTrigger(maxRadius);
   }
@@ -62,11 +70,11 @@
       scrub: 0.2, // Smooth scrubbing
       invalidateOnRefresh: true,
       onUpdate: self => {
-        if (!spillCircle) return;
+        if (!spillCircle || !maskCircle) return;
         // Animate radius based on scroll progress (0 to 1)
         const progress = self.progress;
         const currentR = progress * maxRadius;
-        gsap.set(spillCircle, { attr: { r: currentR } });
+        gsap.set([spillCircle, maskCircle], { attr: { r: currentR } });
       }
     });
   }

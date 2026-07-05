@@ -143,14 +143,22 @@
   );
   camera.position.z = CAMERA_Z;
 
-  // Canvas inside #hero — CSS handles position:absolute + 100%/100% sizing
+  // Canvas inside #hero — style explicitly in JS before appending so it never messes up flex layout
   const canvas = document.createElement('canvas');
   canvas.id    = 'hero-canvas';
+  Object.assign(canvas.style, {
+    position: 'absolute',
+    top: '0',
+    left: '0',
+    width: '100%',
+    height: '100%',
+    zIndex: '1',
+    pointerEvents: 'none'
+  });
   heroSection.insertBefore(canvas, heroSection.firstChild);
 
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   // setSize(w, h, false) — third arg false = do NOT write inline CSS styles
-  // This lets our CSS rule (#hero #hero-canvas { width:100%; height:100% }) control display size
   renderer.setSize(heroSection.offsetWidth, heroSection.offsetHeight, false);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 
@@ -237,13 +245,12 @@
     beanMesh.count = beans.length;
   }
 
-  // 5 beans on load to hint at the effect — scroll triggers the rest
-  spawnBatch(5);
+  // No beans fall automatically on load. They spawn only on scroll.
 
   // ── Scroll-linked spawning via Lenis (Phase 2) ────────────────────────────────
   // Every 140px of forward scroll → 1 batch of 10 beans. Back-scroll safe.
   const SCROLL_THRESHOLD = 140;
-  let   lastSpawnAt      = 0;
+  let   lastSpawnAt      = lenis.scroll || 0;
 
   lenis.on('scroll', e => {
     while (e.scroll - lastSpawnAt >= SCROLL_THRESHOLD && beans.length < MAX_BEANS) {

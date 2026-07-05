@@ -159,7 +159,7 @@
     // Three.js Hero Canvas & Particle Simulation
     // ==========================================
 
-    // --- Task 1: Dynamically wrap CAFE SLOW letters ---
+    // --- Step 1: Dynamically wrap CAFE SLOW letters ---
     const heroTitle = document.querySelector('.hero-title');
     if (heroTitle) {
       const text = heroTitle.textContent.trim();
@@ -169,236 +169,223 @@
       }).join('');
     }
 
-    // --- Task 2: Initialize Three.js Orthographic Renderer ---
-    const heroSection = document.getElementById('hero');
+    // --- Step 2: Full-viewport fixed canvas ---
     const canvas = document.createElement('canvas');
     canvas.id = 'hero-canvas';
-    heroSection.appendChild(canvas);
+    document.body.appendChild(canvas); // Append to body so it's truly full-screen
 
     const scene = new THREE.Scene();
-    let width = window.innerWidth;
-    let height = window.innerHeight;
+    let W = window.innerWidth;
+    let H = window.innerHeight;
 
-    // Orthographic Camera: Y=0 is bottom, height is top
-    const camera = new THREE.OrthographicCamera(0, width, height, 0, 0.1, 1000);
+    // Orthographic: x left→right (0→W), y bottom→top (0→H)
+    const camera = new THREE.OrthographicCamera(0, W, H, 0, 0.1, 1000);
     camera.position.z = 10;
 
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    renderer.setSize(width, height);
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
+    renderer.setSize(W, H);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    // --- Task 3: Implement falling coffee ground particles ---
-    const maxParticles = 1500;
+    // --- Step 3: Particle geometry ---
+    const maxParticles = 2000;
     const particles = [];
-    
-    // Geometry & Attributes
-    const geometry = new THREE.BufferGeometry();
-    const positions = new Float32Array(maxParticles * 3);
-    const colors = new Float32Array(maxParticles * 3);
 
-    // Color definitions for rich coffee blend
-    const colorOptions = [
-      new THREE.Color('#3e302a'), // Medium Roast
-      new THREE.Color('#c08a7c'), // Terracotta / Light Roast
-      new THREE.Color('#5c4033'), // Dark brown
-      new THREE.Color('#2a221f')  // Espresso
+    const geometry = new THREE.BufferGeometry();
+    const posArr   = new Float32Array(maxParticles * 3);
+    const colArr   = new Float32Array(maxParticles * 3);
+
+    // VISIBLE coffee colours against dark espresso background
+    const coffeeColors = [
+      new THREE.Color('#b8845a'), // warm medium brown
+      new THREE.Color('#d4a07a'), // light tan
+      new THREE.Color('#c99b72'), // golden brown
+      new THREE.Color('#a06a3c'), // deeper roast
+      new THREE.Color('#e8c9a0'), // very light cream-tan
+      new THREE.Color('#c08a7c'), // terracotta
     ];
 
     for (let i = 0; i < maxParticles; i++) {
-      // Set default position off-screen
-      positions[i * 3] = -9999;
-      positions[i * 3 + 1] = -9999;
-      positions[i * 3 + 2] = 0;
-
-      // Random coffee color
-      const color = colorOptions[Math.floor(Math.random() * colorOptions.length)];
-      colors[i * 3] = color.r;
-      colors[i * 3 + 1] = color.g;
-      colors[i * 3 + 2] = color.b;
+      posArr[i * 3]     = -9999;
+      posArr[i * 3 + 1] = -9999;
+      posArr[i * 3 + 2] = 0;
+      const c = coffeeColors[Math.floor(Math.random() * coffeeColors.length)];
+      colArr[i * 3]     = c.r;
+      colArr[i * 3 + 1] = c.g;
+      colArr[i * 3 + 2] = c.b;
     }
 
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    
+    geometry.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+    geometry.setAttribute('color',    new THREE.BufferAttribute(colArr, 3));
+
     const material = new THREE.PointsMaterial({
-      size: 4, // Granular coffee flakes size
+      size: 5,
       vertexColors: true,
       transparent: true,
-      opacity: 0.85
+      opacity: 0.9,
+      sizeAttenuation: false  // pixel-size stays consistent regardless of distance
     });
 
     const particleSystem = new THREE.Points(geometry, material);
     scene.add(particleSystem);
 
-    // Letter Bounding Boxes
+    // --- Step 4: Letter bounding boxes in VIEWPORT coordinates ---
     const letterElements = document.querySelectorAll('.letter');
     let letterBounds = [];
 
     function updateLetterBounds() {
-      const canvasRect = canvas.getBoundingClientRect();
+      // Canvas is fixed to viewport so we use getBoundingClientRect directly
       letterBounds = Array.from(letterElements).map(el => {
-        const rect = el.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        // Convert: DOM y grows downward; Orthographic y grows upward (0=bottom)
         return {
-          left: rect.left - canvasRect.left,
-          right: rect.right - canvasRect.left,
-          top: height - (rect.top - canvasRect.top),
-          bottom: height - (rect.bottom - canvasRect.top)
+          left:   r.left,
+          right:  r.right,
+          // top of letter box in ortho-space = viewport_height - rect.top
+          top:    H - r.top,
+          bottom: H - r.bottom
         };
       });
     }
 
-    // Call bounds initial setup after a small delay
-    setTimeout(updateLetterBounds, 100);
+    setTimeout(updateLetterBounds, 200); // wait for fonts/layout
 
-    // ==========================================
-    // Plan 2: Scroll Locking & Threshold Unlock
-    // ==========================================
+    // --- Step 5: Spawn a particle from viewport top ---
+    let activeCount = 0;
 
-    // Lock scroll on page load
+    function spawnParticle(xOverride) {
+      const idx = activeCount % maxParticles;
+      particles[idx] = {
+        x:      xOverride !== undefined ? xOverride : Math.random() * W,
+        y:      H + 8,          // just above the visible top
+        vx:     (Math.random() - 0.5) * 1.8,
+        vy:     -(Math.random() * 2.5 + 1.5), // downward in ortho-space
+        landed: false
+      };
+      activeCount++;
+    }
+
+    // --- Step 6: Scroll lock & gesture-driven spawning ---
     let scrollLocked = true;
-    let landedCount = 0;
-    const UNLOCK_THRESHOLD = 300; // Number of particles that must land on letters
+    let landedCount  = 0;
+    const UNLOCK_THRESHOLD = 250;
 
-    lenis.stop(); // Lock Lenis scroll immediately
+    lenis.stop();
 
-    // Called whenever a particle lands on a letter
     function onParticleLand() {
       if (!scrollLocked) return;
       landedCount++;
-
       if (landedCount >= UNLOCK_THRESHOLD) {
         scrollLocked = false;
         lenis.start();
-        // Fade out the scroll indicator if present
-        const scrollIndicator = document.querySelector('.scroll-indicator');
-        if (scrollIndicator) {
-          gsap.to(scrollIndicator, { opacity: 0, duration: 0.6, ease: 'power2.out' });
-        }
+        // Switch canvas from fixed→absolute so it scrolls with the page
+        canvas.style.position = 'absolute';
+        canvas.style.top      = '0';
+        canvas.style.left     = '0';
+        document.getElementById('hero').appendChild(canvas);
+        const si = document.querySelector('.scroll-indicator');
+        if (si) gsap.to(si, { opacity: 0, duration: 0.5 });
       }
     }
 
-    // Intercept wheel events while locked — spawn particles instead
+    // Wheel: prevent scroll, spawn particles
     window.addEventListener('wheel', (e) => {
       if (scrollLocked) {
         e.preventDefault();
-        // Proportional to scroll intensity, capped at 12 per event
-        const intensity = Math.min(Math.ceil(Math.abs(e.deltaY) / 8), 12);
-        for (let i = 0; i < intensity; i++) spawnParticle();
+        const n = Math.min(Math.ceil(Math.abs(e.deltaY) / 6), 15);
+        for (let i = 0; i < n; i++) spawnParticle();
       }
     }, { passive: false });
 
-    // Intercept touch swipe events on mobile while locked
+    // Touch: prevent scroll, spawn particles
     let lastTouchY = 0;
-    window.addEventListener('touchstart', (e) => {
-      lastTouchY = e.touches[0].clientY;
-    }, { passive: true });
-
+    window.addEventListener('touchstart', (e) => { lastTouchY = e.touches[0].clientY; }, { passive: true });
     window.addEventListener('touchmove', (e) => {
       if (scrollLocked) {
         e.preventDefault();
         const dy = Math.abs(lastTouchY - e.touches[0].clientY);
-        const intensity = Math.min(Math.ceil(dy / 5), 8);
-        for (let i = 0; i < intensity; i++) spawnParticle();
+        const n  = Math.min(Math.ceil(dy / 4), 10);
+        for (let i = 0; i < n; i++) spawnParticle();
         lastTouchY = e.touches[0].clientY;
       }
     }, { passive: false });
 
-    // Spawn a particle
-    let activeParticlesCount = 0;
-    function spawnParticle() {
-      const idx = activeParticlesCount % maxParticles;
-      particles[idx] = {
-        x: Math.random() * width,
-        y: height + 10,
-        vx: (Math.random() - 0.5) * 1.5,
-        vy: -Math.random() * 2 - 2, // Falling down
-        landed: false
-      };
-      activeParticlesCount++;
-    }
-
-    // Physics Update Loop
+    // --- Step 7: Physics update ---
     function updatePhysics() {
       const posAttr = geometry.getAttribute('position');
-      
+
       for (let i = 0; i < maxParticles; i++) {
         const p = particles[i];
         if (!p) continue;
 
         if (!p.landed) {
-          // Apply gravity
-          p.vy -= 0.08;
-          // Apply horizontal drift / air resistance
-          p.vx *= 0.98;
+          p.vy -= 0.07;      // gravity
+          p.vx *= 0.99;      // light air drag
 
-          // Next position
-          const nextX = p.x + p.vx;
-          const nextY = p.y + p.vy;
+          const nx = p.x + p.vx;
+          const ny = p.y + p.vy;
 
-          // Collision detection against letter bounds
+          // Collision with letter bounding boxes
           let hit = false;
           for (const box of letterBounds) {
-            if (nextX >= box.left && nextX <= box.right) {
-              if (p.y >= box.top && nextY <= box.top) {
-                p.landed = true;
-                p.y = box.top;
-                p.vx = 0;
-                p.vy = 0;
-                hit = true;
-                onParticleLand(); // Track accumulation for scroll unlock
-                break;
-              }
+            if (nx >= box.left && nx <= box.right && p.y >= box.top && ny <= box.top) {
+              p.landed = true;
+              p.y      = box.top;
+              p.vx     = 0;
+              p.vy     = 0;
+              hit      = true;
+              onParticleLand();
+              break;
             }
           }
 
-          if (!hit) {
-            p.x = nextX;
-            p.y = nextY;
-          }
+          if (!hit) { p.x = nx; p.y = ny; }
 
-          // Reset if it goes off screen bottom
-          if (p.y < 0) {
-            p.x = Math.random() * width;
-            p.y = height + 10;
-            p.vx = (Math.random() - 0.5) * 1.5;
-            p.vy = -Math.random() * 2 - 2;
+          // Off-bottom reset
+          if (p.y < -5) {
+            p.x      = Math.random() * W;
+            p.y      = H + 8;
+            p.vx     = (Math.random() - 0.5) * 1.8;
+            p.vy     = -(Math.random() * 2.5 + 1.5);
             p.landed = false;
           }
         }
 
-        // Write positions to buffer
         posAttr.setXYZ(i, p.x, p.y, 0);
       }
       posAttr.needsUpdate = true;
     }
 
-    // Resize Handler
+    // --- Step 8: Resize handler ---
     window.addEventListener('resize', () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      renderer.setSize(width, height);
-      camera.right = width;
-      camera.top = height;
+      W = window.innerWidth;
+      H = window.innerHeight;
+      renderer.setSize(W, H);
+      camera.right = W;
+      camera.top   = H;
       camera.updateProjectionMatrix();
       updateLetterBounds();
-      
-      // Reset particles to prevent issues on layout shift
       particles.length = 0;
-      activeParticlesCount = 0;
-      const posAttr = geometry.getAttribute('position');
-      for (let i = 0; i < maxParticles; i++) {
-        posAttr.setXYZ(i, -9999, -9999, 0);
-      }
-      posAttr.needsUpdate = true;
+      activeCount = 0;
+      const pa = geometry.getAttribute('position');
+      for (let i = 0; i < maxParticles; i++) pa.setXYZ(i, -9999, -9999, 0);
+      pa.needsUpdate = true;
     });
 
-    // Animation Tick — particles are only spawned by user scroll gestures
+    // --- Step 9: Animation loop ---
+    // Drizzle a few particles automatically so user sees the effect immediately
+    let autoDrops = 0;
     function tick() {
+      // Auto-drizzle first 60 particles to hint at the interaction
+      if (autoDrops < 60 && Math.random() < 0.15) {
+        spawnParticle();
+        autoDrops++;
+      }
+
       updatePhysics();
       renderer.render(scene, camera);
       requestAnimationFrame(tick);
     }
-    
+
     tick();
   </script>
 </body>

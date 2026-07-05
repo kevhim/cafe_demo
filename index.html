@@ -6,7 +6,7 @@
   <title>Cafe Slow — Crafted Coffee, Curated Spaces</title>
   
   <!-- Preloads -->
-  <link rel="preload" href="index.css?v=1.1" as="style">
+  <link rel="preload" href="index.css?v=2.0" as="style">
   
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
   
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="index.css?v=1.1">
+  <link rel="stylesheet" href="index.css?v=2.0">
 </head>
 <body>
 
@@ -250,6 +250,59 @@
     // Call bounds initial setup after a small delay
     setTimeout(updateLetterBounds, 100);
 
+    // ==========================================
+    // Plan 2: Scroll Locking & Threshold Unlock
+    // ==========================================
+
+    // Lock scroll on page load
+    let scrollLocked = true;
+    let landedCount = 0;
+    const UNLOCK_THRESHOLD = 300; // Number of particles that must land on letters
+
+    lenis.stop(); // Lock Lenis scroll immediately
+
+    // Called whenever a particle lands on a letter
+    function onParticleLand() {
+      if (!scrollLocked) return;
+      landedCount++;
+
+      if (landedCount >= UNLOCK_THRESHOLD) {
+        scrollLocked = false;
+        lenis.start();
+        // Fade out the scroll indicator if present
+        const scrollIndicator = document.querySelector('.scroll-indicator');
+        if (scrollIndicator) {
+          gsap.to(scrollIndicator, { opacity: 0, duration: 0.6, ease: 'power2.out' });
+        }
+      }
+    }
+
+    // Intercept wheel events while locked — spawn particles instead
+    window.addEventListener('wheel', (e) => {
+      if (scrollLocked) {
+        e.preventDefault();
+        // Proportional to scroll intensity, capped at 12 per event
+        const intensity = Math.min(Math.ceil(Math.abs(e.deltaY) / 8), 12);
+        for (let i = 0; i < intensity; i++) spawnParticle();
+      }
+    }, { passive: false });
+
+    // Intercept touch swipe events on mobile while locked
+    let lastTouchY = 0;
+    window.addEventListener('touchstart', (e) => {
+      lastTouchY = e.touches[0].clientY;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (scrollLocked) {
+        e.preventDefault();
+        const dy = Math.abs(lastTouchY - e.touches[0].clientY);
+        const intensity = Math.min(Math.ceil(dy / 5), 8);
+        for (let i = 0; i < intensity; i++) spawnParticle();
+        lastTouchY = e.touches[0].clientY;
+      }
+    }, { passive: false });
+
     // Spawn a particle
     let activeParticlesCount = 0;
     function spawnParticle() {
@@ -292,6 +345,7 @@
                 p.vx = 0;
                 p.vy = 0;
                 hit = true;
+                onParticleLand(); // Track accumulation for scroll unlock
                 break;
               }
             }
@@ -338,13 +392,8 @@
       posAttr.needsUpdate = true;
     });
 
-    // Animation Tick
+    // Animation Tick — particles are only spawned by user scroll gestures
     function tick() {
-      // Temporarily spawn particles automatically for Plan 1 testing
-      if (Math.random() < 0.2) {
-        spawnParticle();
-      }
-
       updatePhysics();
       renderer.render(scene, camera);
       requestAnimationFrame(tick);

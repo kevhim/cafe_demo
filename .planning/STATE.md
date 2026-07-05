@@ -6,9 +6,9 @@ current_phase: 3
 current_phase_name: content-sections-porting
 status: in_progress
 stopped_at: Awaiting Phase 3 execution
-last_updated: "2026-07-05T10:49:00.000Z"
+last_updated: "2026-07-05T20:21:00.000Z"
 last_activity: 2026-07-05
-last_activity_desc: Completed Phase 2 (Three.js Hero Canvas & Scroll Physics) — fixed duplicate JS block
+last_activity_desc: Delayed coffee beans falling until first scroll attempt, and kept them settled on tabletop during scroll
 progress:
   total_phases: 4
   completed_phases: 2

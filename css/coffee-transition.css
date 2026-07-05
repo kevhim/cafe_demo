@@ -1,0 +1,21 @@
+/* Coffee Transition CSS */
+
+#menu {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Coffee Cup styling */
+.coffee-cup-container {
+  position: absolute;
+  top: 50%;
+  left: 8%;
+  transform: translateY(-50%);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.coffee-cup-svg {
+  filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.15));
+  will-change: transform;
+}

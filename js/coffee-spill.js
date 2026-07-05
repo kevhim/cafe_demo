@@ -67,14 +67,21 @@
       start: 'top top',
       end: '+=150%', // Pin for 1.5 viewports of scroll
       pin: true,
-      scrub: 0.2, // Smooth scrubbing
+      scrub: 1.2, // Silky smooth slow trailing catch-up
       invalidateOnRefresh: true,
       onUpdate: self => {
         if (!spillCircle || !maskCircle) return;
-        // Animate radius based on scroll progress (0 to 1)
         const progress = self.progress;
         const currentR = progress * maxRadius;
         gsap.set([spillCircle, maskCircle], { attr: { r: currentR } });
+
+        // Select and update all text contrast layers
+        const contrastLayers = document.querySelectorAll('.contrast-layer');
+        if (progress <= 0.005) {
+          gsap.set(contrastLayers, { opacity: 0, visibility: 'hidden' });
+        } else {
+          gsap.set(contrastLayers, { opacity: 1, visibility: 'visible' });
+        }
       }
     });
   }

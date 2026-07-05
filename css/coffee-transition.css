@@ -133,6 +133,8 @@
   z-index: 3;
   pointer-events: none;
   mix-blend-mode: normal;
+  opacity: 0;
+  visibility: hidden;
   
   /* Apply global SVG mask */
   mask: url(#coffee-spill-mask);

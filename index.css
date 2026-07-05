@@ -182,11 +182,22 @@ html.lenis, html.lenis body {
   color: var(--text-sage);
 }
 
-#hero { position: relative; }
+#hero {
+  position: relative;
+  overflow: hidden;   /* clips canvas to hero section bounds */
+}
+
+#hero #hero-canvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
 
 #hero .content-wrapper {
   position: relative;
-  z-index: 10;   /* above canvas (z-index:5) */
+  z-index: 5;   /* above canvas (z-index:2) */
 }
 
 .hero-title {

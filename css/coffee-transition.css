@@ -106,4 +106,62 @@
   color: #8fa89b;
 }
 
+/* Container-Level Text Contrast Reactions */
+#menu {
+  display: grid !important;
+  grid-template-areas: "overlap";
+  justify-content: center;
+  align-content: center;
+}
+
+#menu > .content-wrapper {
+  grid-area: overlap;
+}
+
+/* Layering stacking index */
+.original-layer {
+  position: relative;
+  z-index: 1;
+}
+
+.contrast-layer {
+  grid-area: overlap;
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: normal;
+  
+  /* Apply global SVG mask */
+  mask: url(#coffee-spill-mask);
+  -webkit-mask: url(#coffee-spill-mask);
+}
+
+/* Fixed nav header overlays */
+.nav-header.contrast-layer {
+  position: fixed;
+  z-index: 1001; /* above original fixed header */
+}
+
+/* Color overrides for contrast cream text layers */
+.contrast-layer,
+.contrast-layer .menu-item-title,
+.contrast-layer .menu-item-desc {
+  color: #fdfbf7 !important;
+}
+
+.contrast-layer .menu-item-price {
+  color: #ebdcd3 !important; /* warm caramel price */
+}
+
+.contrast-layer .section-subtitle-menu {
+  color: #ebdcd3 !important;
+}
+
+.contrast-layer .logo,
+.contrast-layer .nav-link {
+  color: #fdfbf7 !important;
+}
+
+
+
 

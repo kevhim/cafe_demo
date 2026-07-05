@@ -7,7 +7,7 @@ This roadmap defines the implementation path for the new Cafe Slow interactive l
 ## Phases
 
 - [x] **Phase 1: Project Setup & Global Layout** - Scaffold base HTML, load dependencies, and build the navigation layout.
-- [ ] **Phase 2: Three.js Hero Canvas & Scroll Physics** - Implement Three.js particle falling, text boundaries collision, and scroll lock-to-unlock mechanism.
+- [ ] **Phase 2: Three.js Hero Canvas & Scroll Physics** [Planned] - Implement Three.js particle falling, text boundaries collision, and scroll lock-to-unlock mechanism.
 - [ ] **Phase 3: Content Sections Porting** - Rebuild and style Menu, Ambience, Philosophy, and Location pages.
 - [ ] **Phase 4: Transitional Animations Integration** - Program the 4 complex GSAP-driven scroll transitions (Pour & Spill, Steam Rise, Card Flip, Table Wipe).
 
@@ -45,8 +45,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 02-01: Implement Three.js canvas, falling flake particle simulation, and collision boundary mapping.
-- [ ] 02-02: Build the scroll-driven flake generation, scroll-locking mechanism, and threshold transition code.
+- [ ] 02-01: Implement Three.js canvas, falling flake particle simulation, and collision boundary mapping. [Planned]
+- [ ] 02-02: Build the scroll-driven flake generation, scroll-locking mechanism, and threshold transition code. [Planned]
 
 ### Phase 3: Content Sections Porting
 **Goal**: Port and style Menu, Ambience, Philosophy, and Location content sections from the concept backup, preserving all visual design tokens.
@@ -88,6 +88,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 | :--- | :--- | :--- | :--- |
 | 1. Project Setup & Global Layout | 1/1 | Completed | 2026-07-05 |
-| 2. Three.js Hero Canvas & Scroll Physics | 0/2 | Not started | - |
+| 2. Three.js Hero Canvas & Scroll Physics | 0/2 | Planned | - |
 | 3. Content Sections Porting | 0/1 | Not started | - |
 | 4. Transitional Animations Integration | 0/2 | Not started | - |

@@ -126,7 +126,7 @@
   // Set initial scroll indicator text to show it's locked
   const indicatorText = document.querySelector('.scroll-indicator span');
   if (indicatorText) {
-    indicatorText.textContent = 'Scroll to Pour (40/150)';
+    indicatorText.textContent = 'Scroll to Pour (0/150)';
   }
 
   // ── Scene ────────────────────────────────────────────────────────────────────
@@ -287,12 +287,10 @@
     beanMesh.count = beans.length;
   }
 
-  // Poured intro: drop 40 beans initially onto the "table"
-  spawnBatch(40);
-
+  // No initial coffee beans fall on load; they only fall when scroll is initiated
   // ── Scroll unlocking mechanism ────────────────────────────────────────────────
   let scrollUnlocked   = false;
-  let forceUnlockTimer = setTimeout(unlockScroll, 20000); // 20s safety fallback
+  let forceUnlockTimer = setTimeout(unlockScroll, 25000); // 25s safety fallback
 
   function unlockScroll() {
     if (scrollUnlocked) return;
@@ -309,7 +307,12 @@
   // ── Scroll-linked spawning via scroll attempts (while locked) ──────────────────
   function handleScrollAttempt(deltaY) {
     if (!scrollUnlocked && beans.length < MAX_BEANS && deltaY > 0) {
-      spawnBatch(15);
+      // First scroll gesture spawns 40 beans; subsequent ones spawn 15
+      if (beans.length === 0) {
+        spawnBatch(40);
+      } else {
+        spawnBatch(15);
+      }
       const txt = document.querySelector('.scroll-indicator span');
       if (txt) {
         if (beans.length === MAX_BEANS) {
@@ -336,43 +339,6 @@
     handleScrollAttempt(deltaY);
     touchStartY = touchEndY;
   }, { passive: true });
-
-  // ── Lenis scroll monitor for scrolling back ──────────────────────────────────
-  let hasScrolledAway = false;
-  lenis.on('scroll', e => {
-    if (e.scroll > 200) {
-      hasScrolledAway = true;
-    }
-    // If the user scrolls back to the very top
-    if (hasScrolledAway && e.scroll < 5) {
-      hasScrolledAway = false;
-      scrollUnlocked = false;
-      lenis.stop(); // Relock scrolling
-      clearTimeout(forceUnlockTimer);
-      forceUnlockTimer = setTimeout(unlockScroll, 20000);
-
-      // Reset all beans above viewport to fall down again
-      for (let i = 0; i < beans.length; i++) {
-        const b = beans[i];
-        b.y = 4.5 + Math.random() * 2.5; // drop from above
-        b.vx = (Math.random() - 0.5) * 0.03;
-        b.vy = -(0.02 + Math.random() * 0.03);
-        b.vz = (Math.random() - 0.5) * 0.03;
-        b.rx = Math.random() * Math.PI * 2;
-        b.ry = Math.random() * Math.PI * 2;
-        b.rz = Math.random() * Math.PI * 2;
-        b.avx = (Math.random() - 0.5) * 0.25;
-        b.avy = (Math.random() - 0.5) * 0.25;
-        b.avz = (Math.random() - 0.5) * 0.25;
-        b.settled = false;
-      }
-
-      const txt = document.querySelector('.scroll-indicator span');
-      if (txt) {
-        txt.textContent = 'Settling...';
-      }
-    }
-  });
 
   // ── Pointer repulsion (Phase 3) ───────────────────────────────────────────────
   const REPULSION_RADIUS = 1.2;
@@ -411,6 +377,14 @@
       if (allSettled) {
         unlockScroll();
       }
+    }
+
+    let scrollOffset = 0;
+    if (scrollUnlocked) {
+      // Linked to the scroll progress (from 0 to 300px)
+      // When scroll is 0, offset is 0 (resting on table)
+      // When scroll is 300, offset is 6.5 (high in the sky, out of view)
+      scrollOffset = Math.min(1.0, lenis.scroll / 300) * 6.5;
     }
 
     for (let i = 0; i < beans.length; i++) {
@@ -462,7 +436,7 @@
         }
       }
 
-      dummy.position.set(b.x, b.y, b.z);
+      dummy.position.set(b.x, b.y + scrollOffset, b.z);
       dummy.rotation.set(b.rx, b.ry, b.rz);
       dummy.updateMatrix();
       beanMesh.setMatrixAt(i, dummy.matrix);

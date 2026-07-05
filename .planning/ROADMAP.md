@@ -6,7 +6,7 @@ This roadmap defines the implementation path for the new Cafe Slow interactive l
 
 ## Phases
 
-- [ ] **Phase 1: Project Setup & Global Layout** - Scaffold base HTML, load dependencies, and build the navigation layout.
+- [x] **Phase 1: Project Setup & Global Layout** - Scaffold base HTML, load dependencies, and build the navigation layout.
 - [ ] **Phase 2: Three.js Hero Canvas & Scroll Physics** - Implement Three.js particle falling, text boundaries collision, and scroll lock-to-unlock mechanism.
 - [ ] **Phase 3: Content Sections Porting** - Rebuild and style Menu, Ambience, Philosophy, and Location pages.
 - [ ] **Phase 4: Transitional Animations Integration** - Program the 4 complex GSAP-driven scroll transitions (Pour & Spill, Steam Rise, Card Flip, Table Wipe).
@@ -28,7 +28,7 @@ This roadmap defines the implementation path for the new Cafe Slow interactive l
 **Plans**: 1 plan
 
 Plans:
-- [ ] 01-01: Set up HTML boilerplate, CDNs, Lenis scroll container, and Nav Header structure.
+- [x] 01-01: Set up HTML boilerplate, CDNs, Lenis scroll container, and Nav Header structure.
 
 ### Phase 2: Three.js Hero Canvas & Scroll Physics
 **Goal**: Build a Three.js canvas in the Hero section, simulate organic falling tea/coffee flakes, detect/project collision boundaries for the brand letters, and lock/unlock scroll based on flake accumulation.
@@ -87,7 +87,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 | :--- | :--- | :--- | :--- |
-| 1. Project Setup & Global Layout | 0/1 | Not started | - |
+| 1. Project Setup & Global Layout | 1/1 | Completed | 2026-07-05 |
 | 2. Three.js Hero Canvas & Scroll Physics | 0/2 | Not started | - |
 | 3. Content Sections Porting | 0/1 | Not started | - |
 | 4. Transitional Animations Integration | 0/2 | Not started | - |

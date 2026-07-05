@@ -193,6 +193,7 @@
     const geometry = new THREE.BufferGeometry();
     const posArr   = new Float32Array(maxParticles * 3);
     const colArr   = new Float32Array(maxParticles * 3);
+    const sizeArr  = new Float32Array(maxParticles);       // per-particle size
 
     // VISIBLE coffee colours against dark espresso background
     const coffeeColors = [
@@ -212,17 +213,71 @@
       colArr[i * 3]     = c.r;
       colArr[i * 3 + 1] = c.g;
       colArr[i * 3 + 2] = c.b;
+      sizeArr[i]        = 3.0 + Math.random() * 6.0;       // 3–9 px variation
     }
 
     geometry.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
     geometry.setAttribute('color',    new THREE.BufferAttribute(colArr, 3));
+    geometry.setAttribute('aSize',    new THREE.BufferAttribute(sizeArr, 1));
 
-    const material = new THREE.PointsMaterial({
-      size: 5,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.9,
-      sizeAttenuation: false  // pixel-size stays consistent regardless of distance
+    // ── Custom WebGL shader: soft circular coffee grounds ──────────────────
+    const vertexShader = `
+      attribute vec3 color;
+      attribute float aSize;
+      varying vec3  vColor;
+      varying float vSize;
+
+      void main() {
+        vColor = color;
+        vSize  = aSize;
+
+        // Orthographic: no z-division needed; size stays pixel-accurate
+        gl_PointSize = aSize;
+        gl_Position  = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    const fragmentShader = `
+      varying vec3  vColor;
+      varying float vSize;
+
+      // Simple hash for per-particle grain noise
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+      }
+
+      void main() {
+        // gl_PointCoord: (0,0) top-left → (1,1) bottom-right
+        vec2  uv   = gl_PointCoord - 0.5;     // center at origin
+        float dist = length(uv);
+
+        // Discard outside the circle (hard cutoff for perf)
+        if (dist > 0.5) discard;
+
+        // ── Soft anti-aliased edge ──────────────────────────────────
+        float edge  = 1.0 - smoothstep(0.38, 0.50, dist);
+
+        // ── Darker outer ring — mimics real coffee ground texture ───
+        float ring  = 1.0 - smoothstep(0.18, 0.38, dist) * 0.30;
+
+        // ── Subtle grain noise inside each particle ─────────────────
+        float grain = 0.88 + 0.12 * hash(uv * vSize);
+
+        // ── Slightly lighter highlight at center ────────────────────
+        float glow  = 1.0 + 0.18 * (1.0 - smoothstep(0.0, 0.18, dist));
+
+        vec3  col   = vColor * ring * grain * glow;
+        float alpha = edge * 0.92;
+
+        gl_FragColor = vec4(col, alpha);
+      }
+    `;
+
+    const material = new THREE.ShaderMaterial({
+      vertexShader,
+      fragmentShader,
+      transparent:  true,
+      depthWrite:   false,
     });
 
     const particleSystem = new THREE.Points(geometry, material);

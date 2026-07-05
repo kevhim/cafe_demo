@@ -176,7 +176,8 @@
   const MAX_BEANS  = 180;
   const BATCH_SIZE = 10;
 
-  // Upgraded custom organic coffee bean model with center crease/seam
+  // Upgraded custom organic coffee bean model: Option C (French Roast)
+  // Elongated flat-faced body with a very sharp, straight center crease
   const beanGeo = new THREE.SphereGeometry(0.24, 20, 16);
   const pos = beanGeo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
@@ -184,14 +185,16 @@
     let y = pos.getY(i);
     let z = pos.getZ(i);
 
-    // Make it ellipsoid (flattened, oval)
-    x *= 1.0;
-    y *= 0.54;
-    z *= 0.70;
+    // Elongated shape
+    x *= 0.90;
+    y *= 0.45;
+    z *= 0.65;
 
-    // Center crease/seam on the front side (z > 0)
+    // Flat-faced front side
     if (z > 0) {
-      const creaseDepth = 0.08 * Math.exp(-22 * (x * x));
+      z *= 0.85;
+      // Sharp straight center cleft
+      const creaseDepth = 0.09 * Math.exp(-32 * (x * x));
       z -= creaseDepth;
     }
 
@@ -199,14 +202,14 @@
   }
   beanGeo.computeVertexNormals();
 
-  // Natural coffee roast colors
+  // Natural dark French roast colors
   const PALETTE = [
-    new THREE.Color('#4a2e1b'), // deep espresso
-    new THREE.Color('#5c3a21'), // dark roast
-    new THREE.Color('#704629'), // medium roast
-    new THREE.Color('#855331'), // classic brown
-    new THREE.Color('#9c633b'), // light roast
-    new THREE.Color('#52321c'), // rich espresso
+    new THREE.Color('#211510'), // deep satin black-brown
+    new THREE.Color('#2c1c14'), // rich dark espresso
+    new THREE.Color('#38231a'), // dark French roast
+    new THREE.Color('#261811'), // charcoal espresso
+    new THREE.Color('#1f120c'), // satin dark roast
+    new THREE.Color('#331f16'), // rich French roast brown
   ];
   const vCount = beanGeo.attributes.position.count;
   const vcBuf  = new Float32Array(vCount * 3);
@@ -218,8 +221,8 @@
 
   const beanMat  = new THREE.MeshStandardMaterial({
     vertexColors: true,
-    roughness: 0.38,   // elegant semi-gloss sheen
-    metalness: 0.08,   // non-metallic organic feel
+    roughness: 0.48,   // elegant satin-matte sheen
+    metalness: 0.02,   // rich organic texture
   });
   const beanMesh = new THREE.InstancedMesh(beanGeo, beanMat, MAX_BEANS);
   beanMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

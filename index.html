@@ -91,7 +91,37 @@
 
   <!-- App Initialization script -->
   <script>
-    // App script will go here in Task 3
+    // Initialize Lenis Smooth Scroll
+    const lenis = new Lenis({
+      duration: 1.8,                  // Heavy/slow feel (D-02)
+      easing: (t) => 1 - Math.pow(1 - t, 4), // Quartic ease-out curve for long deceleration
+      smoothWheel: true,
+      smoothTouch: false,             // Mobile touch devices use native inertia
+    });
+
+    // Synchronize Lenis with GSAP ScrollTrigger
+    lenis.on('scroll', ScrollTrigger.update);
+
+    gsap.ticker.add((time) => {
+      lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+
+    // Dynamic Navigation Clicking Smooth Jumps (D-03)
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = link.getAttribute('href');
+        const targetSection = document.querySelector(targetId);
+        
+        if (targetSection) {
+          lenis.scrollTo(targetSection, {
+            duration: 2.0,
+            easing: (t) => 1 - Math.pow(1 - t, 4)
+          });
+        }
+      });
+    });
   </script>
 </body>
 </html>

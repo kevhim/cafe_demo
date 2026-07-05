@@ -172,7 +172,9 @@
     // --- Step 2: Full-viewport fixed canvas ---
     const canvas = document.createElement('canvas');
     canvas.id = 'hero-canvas';
-    document.body.appendChild(canvas); // Append to body so it's truly full-screen
+    // Fixed to viewport during scroll-lock phase; switches to absolute inside #hero on unlock
+    canvas.style.cssText = 'position:fixed;top:0;left:0;z-index:0;pointer-events:none;';
+    document.body.appendChild(canvas);
 
     const scene = new THREE.Scene();
     let W = window.innerWidth;
@@ -217,59 +219,49 @@
     }
 
     geometry.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
-    geometry.setAttribute('color',    new THREE.BufferAttribute(colArr, 3));
+    geometry.setAttribute('aColor',   new THREE.BufferAttribute(colArr, 3));  // 'color' is reserved by Three.js internals
     geometry.setAttribute('aSize',    new THREE.BufferAttribute(sizeArr, 1));
 
     // ── Custom WebGL shader: soft circular coffee grounds ──────────────────
     const vertexShader = `
-      attribute vec3 color;
+      precision mediump float;
+
+      attribute vec3  aColor;   // renamed from 'color' — Three.js reserves that name
       attribute float aSize;
-      varying vec3  vColor;
-      varying float vSize;
+      varying vec3    vColor;
+      varying float   vSize;
 
       void main() {
-        vColor = color;
+        vColor = aColor;
         vSize  = aSize;
-
-        // Orthographic: no z-division needed; size stays pixel-accurate
         gl_PointSize = aSize;
         gl_Position  = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }
     `;
 
     const fragmentShader = `
+      precision mediump float;  /* required — shader silently fails without this */
+
       varying vec3  vColor;
       varying float vSize;
 
-      // Simple hash for per-particle grain noise
       float hash(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
       }
 
       void main() {
-        // gl_PointCoord: (0,0) top-left → (1,1) bottom-right
-        vec2  uv   = gl_PointCoord - 0.5;     // center at origin
+        vec2  uv   = gl_PointCoord - 0.5;
         float dist = length(uv);
 
-        // Discard outside the circle (hard cutoff for perf)
         if (dist > 0.5) discard;
 
-        // ── Soft anti-aliased edge ──────────────────────────────────
-        float edge  = 1.0 - smoothstep(0.38, 0.50, dist);
-
-        // ── Darker outer ring — mimics real coffee ground texture ───
-        float ring  = 1.0 - smoothstep(0.18, 0.38, dist) * 0.30;
-
-        // ── Subtle grain noise inside each particle ─────────────────
-        float grain = 0.88 + 0.12 * hash(uv * vSize);
-
-        // ── Slightly lighter highlight at center ────────────────────
-        float glow  = 1.0 + 0.18 * (1.0 - smoothstep(0.0, 0.18, dist));
+        float edge  = 1.0 - smoothstep(0.38, 0.50, dist);           // soft AA edge
+        float ring  = 1.0 - smoothstep(0.18, 0.38, dist) * 0.30;   // darker outer ring
+        float grain = 0.88 + 0.12 * hash(uv * vSize);               // subtle inner noise
+        float glow  = 1.0 + 0.18 * (1.0 - smoothstep(0.0, 0.18, dist)); // center highlight
 
         vec3  col   = vColor * ring * grain * glow;
-        float alpha = edge * 0.92;
-
-        gl_FragColor = vec4(col, alpha);
+        gl_FragColor = vec4(col, edge * 0.92);
       }
     `;
 

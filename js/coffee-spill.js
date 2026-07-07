@@ -1,10 +1,10 @@
 // Coffee Spill Component
 // Creates and animates the organic liquid SVG spill linked to scroll progress.
+// Automatically controls both the SVG spill circle and the contrast-layer's clip-path.
 
 (function() {
   let spillSVG;
   let spillCircle;
-  let maskCircle;
   let scrollTriggerInstance;
 
   function initSpill() {
@@ -14,10 +14,13 @@
 
     const w = window.innerWidth;
     const h = window.innerHeight;
+    const isMobile = w <= 768;
 
-    // Center of the coffee cup spout/center (approx left: 8% + 80px cup radius, top: 50%)
-    const cx = w * 0.08 + 80;
-    const cy = h * 0.5;
+    // Center of the coffee cup spout/center:
+    // Desktop: left: 8% + 80px cup radius, top: 50%
+    // Mobile: left: 50%, top: 18%
+    const cx = isMobile ? w * 0.5 : w * 0.08 + 80;
+    const cy = isMobile ? h * 0.18 : h * 0.5;
 
     // Define the full page coverage radius
     const maxRadius = Math.hypot(w, h) * 1.15;
@@ -37,17 +40,11 @@
 
     spillSVG = document.querySelector('.coffee-spill-svg');
     spillCircle = document.getElementById('spill-circle');
-    maskCircle = document.getElementById('mask-circle');
 
-    // Update global mask coordinates dynamically to match viewport configuration
-    if (maskCircle) {
-      gsap.set(maskCircle, { attr: { cx: cx, cy: cy, r: 0 } });
-    }
-
-    setupScrollTrigger(maxRadius);
+    setupScrollTrigger(cx, cy, maxRadius);
   }
 
-  function setupScrollTrigger(maxRadius) {
+  function setupScrollTrigger(cx, cy, maxRadius) {
     if (scrollTriggerInstance) {
       scrollTriggerInstance.kill();
     }
@@ -61,10 +58,21 @@
       scrub: 1.2, // Silky smooth slow trailing catch-up
       invalidateOnRefresh: true,
       onUpdate: self => {
-        if (!spillCircle || !maskCircle) return;
+        if (!spillCircle) return;
         const progress = self.progress;
         const currentR = progress * maxRadius;
-        gsap.set([spillCircle, maskCircle], { attr: { r: currentR } });
+        
+        // 1. Update SVG spill circle radius
+        gsap.set(spillCircle, { attr: { r: currentR } });
+        
+        // 2. Update CSS clip-path of the contrast-layer using relative coordinates
+        const contrastLayer = document.querySelector('.contrast-layer');
+        if (contrastLayer) {
+          const rect = contrastLayer.getBoundingClientRect();
+          const relativeX = cx - rect.left;
+          const relativeY = cy - rect.top;
+          contrastLayer.style.clipPath = `circle(${currentR}px at ${relativeX}px ${relativeY}px)`;
+        }
       }
     });
   }

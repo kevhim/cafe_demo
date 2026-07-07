@@ -1,41 +1,25 @@
 // Text Contrast Reaction Component
-// Automatically duplicates entire text containers and clips them using the spill SVG mask.
-// Resolves local coordinate mapping errors by keeping the mask container-relative.
+// Automatically duplicates the manifesto container to create a stacked contrast layer
+// positioned absolutely over the original text layer.
 
 (function() {
   function initTextContrast() {
-    // 1. Duplicate #menu .content-wrapper
     const menuContent = document.querySelector('#menu .content-wrapper');
     if (menuContent && !menuContent.classList.contains('original-layer')) {
       menuContent.classList.add('original-layer');
       
-      const menuClone = menuContent.cloneNode(true);
-      menuClone.classList.remove('original-layer');
-      menuClone.classList.add('contrast-layer');
-      
-      // Clean up duplicate IDs
-      menuClone.removeAttribute('id');
-      menuClone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-      
-      // Append clone to the #menu section so it overlays perfectly inside the grid
-      menuContent.parentNode.appendChild(menuClone);
-    }
-
-    // 2. Duplicate .nav-header (fixed nav links & logo)
-    const navHeader = document.querySelector('.nav-header');
-    if (navHeader && !navHeader.classList.contains('original-layer')) {
-      navHeader.classList.add('original-layer');
-      
-      const navClone = navHeader.cloneNode(true);
-      navClone.classList.remove('original-layer');
-      navClone.classList.add('contrast-layer');
-      
-      // Clean up duplicate IDs
-      navClone.removeAttribute('id');
-      navClone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-      
-      // Append clone to body so it stays fixed and overlays perfectly
-      navHeader.parentNode.appendChild(navClone);
+      const container = menuContent.querySelector('.manifesto-container');
+      if (container) {
+        const clone = container.cloneNode(true);
+        clone.classList.add('contrast-layer');
+        
+        // Clean up duplicate IDs if any
+        clone.removeAttribute('id');
+        clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        
+        // Append clone to the content-wrapper (#manifesto-wrapper) so it positions relative to it
+        menuContent.appendChild(clone);
+      }
     }
   }
 

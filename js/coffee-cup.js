@@ -62,9 +62,21 @@
       ease: 'back.out(1.1)',
       scrollTrigger: {
         trigger: '#menu',
-        start: 'top 80%', // start when menu top is 80% down the screen
+        start: 'top 80%',
         toggleActions: 'play none none none',
         once: true
+      }
+    });
+
+    // Slide off-screen to the left as we scroll to the next section
+    gsap.to(cupContainer, {
+      x: '-60vw',
+      rotation: -45,
+      scrollTrigger: {
+        trigger: '#menu',
+        start: 'bottom 90%',
+        end: 'bottom 20%',
+        scrub: true
       }
     });
   });

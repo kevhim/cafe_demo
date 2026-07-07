@@ -23,15 +23,6 @@
     }
   }
 
-  // Initial load
-  window.addEventListener('DOMContentLoaded', () => {
-    // Small timeout to allow basic layout initialization
-    setTimeout(initTextContrast, 50);
-  });
-
-  // Export cleanup method for Phase 4 reset
-  window.cleanupTextContrast = function() {
-    document.querySelectorAll('.contrast-layer').forEach(el => el.remove());
-    document.querySelectorAll('.original-layer').forEach(el => el.classList.remove('original-layer'));
-  };
+  // Initial load — small timeout to allow manifesto-container to render first
+  window.addEventListener('DOMContentLoaded', () => setTimeout(initTextContrast, 50));
 })();

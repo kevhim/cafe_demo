@@ -24,6 +24,7 @@
   /* Typography */
   --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-menu: 'Cormorant Garamond', Georgia, serif;
 }
 
 /* Global Reset & Base Setup */
@@ -278,36 +279,7 @@ html.lenis, html.lenis body {
   font-weight: 300;
 }
 
-/* Placeholders for visuals */
-.placeholder-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2.5rem;
-  width: 100%;
-  margin-top: 3rem;
-}
 
-.placeholder-item {
-  height: 350px;
-  background-color: rgba(0, 0, 0, 0.05);
-  border: 1px dashed rgba(0, 0, 0, 0.15);
-  border-radius: 4px;
-}
-
-.theme-espresso .placeholder-item,
-.theme-charcoal .placeholder-item {
-  background-color: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.15);
-}
-
-.placeholder-box {
-  width: 100%;
-  height: 500px;
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px dashed rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
-  margin-top: 3rem;
-}
 
 /* Responsive Overrides */
 @media (max-width: 768px) {
@@ -327,5 +299,491 @@ html.lenis, html.lenis body {
     font-size: clamp(1.6rem, 7vw, 3.2rem) !important;
     letter-spacing: 0.1em !important;
     white-space: nowrap !important;
+  }
+}
+
+/* ── Section Subtitles & Premium Headers ────────────────────────────────── */
+.section-subtitle {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--accent-espresso);
+  margin-bottom: 1rem;
+  display: block;
+}
+.theme-terracotta .section-subtitle {
+  color: var(--accent-terracotta);
+}
+.theme-charcoal .section-subtitle {
+  color: var(--accent-charcoal);
+}
+.theme-sage .section-subtitle {
+  color: var(--accent-sage);
+}
+
+/* ── Ambience Section Styles ────────────────────────────────────────────── */
+#ambience {
+  position: relative;
+  overflow: hidden;
+}
+
+.ambience-content {
+  max-width: 1100px;
+  text-align: left;
+  align-items: flex-start;
+}
+
+
+
+/* ── Steam Rise Transition Overlay ───────────────────────────────────────── */
+.steam-transition-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.steam-transition-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.steam-transition-path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100; /* Controlled by ScrollTrigger */
+  filter: blur(2px);
+}
+
+
+
+
+
+/* ── Contact Section & Table Wipe ────────────────────────────────────────── */
+#contact {
+  position: relative;
+}
+
+.contact-content {
+  max-width: 1000px;
+  align-items: center;
+}
+
+.contact-desc {
+  font-size: 1.15rem;
+  color: #fdfbf7;
+  margin: 0 auto 3rem auto;
+  max-width: 600px;
+  text-align: center;
+}
+
+.contact-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5rem;
+  width: 100%;
+  margin-bottom: 4rem;
+}
+
+.contact-card {
+  background: rgba(253, 251, 247, 0.08);
+  border: 1px solid rgba(253, 251, 247, 0.15);
+  border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
+  transition: border-color 0.3s ease;
+}
+
+.contact-card:hover {
+  border-color: rgba(253, 251, 247, 0.3);
+}
+
+.card-label {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent-sage);
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.card-val {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: #fdfbf7;
+}
+
+.footer-credits {
+  border-top: 1px solid rgba(253, 251, 247, 0.15);
+  width: 100%;
+  padding-top: 2rem;
+  font-size: 0.8rem;
+  color: rgba(253, 251, 247, 0.5);
+}
+
+/* Table Props Overlay (Behind Table Wipe) */
+.table-props-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.table-prop {
+  position: absolute;
+  opacity: 0;
+  transform: translateY(20px) rotate(-10deg);
+}
+
+.prop-cup {
+  bottom: 12%;
+  left: 8%;
+  filter: drop-shadow(0 15px 25px rgba(0,0,0,0.3));
+}
+
+.prop-leaf {
+  top: 15%;
+  right: 8%;
+  filter: drop-shadow(0 15px 25px rgba(0,0,0,0.25));
+}
+
+/* ── Ambience Section Styles ────────────────────────────────────────────── */
+.theme-terracotta {
+  position: relative;
+  overflow: hidden;
+}
+
+.ambience-background-text {
+  position: absolute;
+  top: 15%;
+  right: 4%;
+  writing-mode: vertical-rl;
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: clamp(6rem, 10vw, 12rem);
+  color: rgba(253, 251, 247, 0.03);
+  letter-spacing: 0.15em;
+  pointer-events: none;
+  z-index: 1;
+  user-select: none;
+}
+
+.ambience-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.ambience-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4rem;
+  width: 100%;
+  text-align: left;
+}
+
+.ambience-text-col {
+  flex: 1 1 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: 2rem;
+  align-items: flex-start;
+}
+
+.ambience-text-col .section-subtitle,
+.ambience-text-col .section-title {
+  text-align: left;
+}
+
+.scroll-highlight-text {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+  line-height: 1.5;
+  color: #fdfbf7;
+  margin-bottom: 2.5rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+.highlight-word {
+  opacity: 0.25;
+  transition: opacity 0.25s ease, color 0.25s ease;
+  display: inline-block;
+  margin-right: 0.22em;
+}
+
+/* Quote styling */
+.ambience-quote {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.3rem;
+  line-height: 1.6;
+  color: rgba(253, 251, 247, 0.85);
+  border-left: 2px solid var(--bg-cream);
+  padding-left: 1.5rem;
+  margin: 1rem 0;
+  text-align: left;
+}
+
+.ambience-quote cite {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(253, 251, 247, 0.55);
+  margin-top: 0.5rem;
+  font-style: normal;
+}
+
+.ambience-cards-col {
+  flex: 1 1 45%;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.ambience-card {
+  background: rgba(253, 251, 247, 0.05);
+  border: 1px solid rgba(253, 251, 247, 0.12);
+  border-radius: 12px;
+  padding: 2.2rem;
+  transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), 
+              background 0.4s ease, 
+              border-color 0.4s ease;
+  will-change: auto;
+}
+
+.ambience-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  background: rgba(253, 251, 247, 0.09);
+  border-color: rgba(253, 251, 247, 0.25);
+}
+
+.ambience-card .card-icon {
+  color: var(--bg-cream);
+  margin-bottom: 1.2rem;
+}
+
+.ambience-card .card-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: 0.05em;
+  color: var(--bg-cream);
+  margin-bottom: 0.6rem;
+  text-transform: uppercase;
+}
+
+.ambience-card .card-desc {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: rgba(253, 251, 247, 0.75);
+}
+
+/* Micro animations */
+.anim-glow {
+  animation: glow-pulse 3s infinite ease-in-out;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.anim-wave {
+  stroke-dasharray: 8 2;
+  animation: wave-slide 4s infinite linear;
+}
+
+@keyframes wave-slide {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 20; }
+}
+
+/* ── Philosophy (Ethos) Section Styles ────────────────────────────────── */
+#philosophy {
+  position: relative;
+  overflow: hidden;
+  padding: 8rem 2rem;
+}
+
+.philosophy-background-text {
+  position: absolute;
+  top: 15%;
+  left: 4%;
+  writing-mode: vertical-rl;
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: clamp(6rem, 10vw, 12rem);
+  color: rgba(253, 251, 247, 0.015);
+  letter-spacing: 0.2em;
+  pointer-events: none;
+  z-index: 1;
+  user-select: none;
+}
+
+.philosophy-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.philosophy-pillars-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8rem;
+  width: 100%;
+  margin-top: 4rem;
+}
+
+.philosophy-pillar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4rem;
+  width: 100%;
+  text-align: left;
+}
+
+/* Alternate pillar alignment */
+.philosophy-pillar:nth-child(even) {
+  flex-direction: row-reverse;
+}
+
+.pillar-visual {
+  flex: 0 0 35%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--accent-charcoal);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pillar-text {
+  flex: 0 0 55%;
+}
+
+.pillar-title {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 2.2rem;
+  font-weight: 400;
+  color: var(--text-charcoal);
+  margin-bottom: 1rem;
+}
+
+.pillar-desc {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: rgba(245, 237, 224, 0.75);
+}
+
+/* Custom visual animations inside SVG */
+.dripping-dot {
+  animation: drip-fall 2.2s infinite cubic-bezier(0.4, 0, 1, 1);
+  transform-origin: center;
+}
+
+@keyframes drip-fall {
+  0% { cy: 94; opacity: 0; scale: 0.5; }
+  10% { opacity: 1; scale: 1; }
+  45% { cy: 110; opacity: 0.9; scale: 0.9; }
+  50% { cy: 120; opacity: 0; scale: 0.3; }
+  100% { cy: 94; opacity: 0; }
+}
+
+.stone-0, .stone-1, .stone-2, .stone-3 {
+  transform-origin: 60px 155px;
+}
+
+.stone-0 { animation: stone-wobble-0 6s infinite ease-in-out; }
+.stone-1 { animation: stone-wobble-1 8s infinite ease-in-out; }
+.stone-2 { animation: stone-wobble-2 7s infinite ease-in-out; }
+
+@keyframes stone-wobble-0 {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(1.2deg) translateX(0.5px); }
+  75% { transform: rotate(-1.5deg) translateX(-0.5px); }
+}
+
+@keyframes stone-wobble-1 {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-0.8deg) translateX(-0.3px); }
+  65% { transform: rotate(1deg) translateX(0.3px); }
+}
+
+@keyframes stone-wobble-2 {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(0.5deg) translateX(0.2px); }
+  85% { transform: rotate(-0.5deg) translateX(-0.2px); }
+}
+
+/* ── Alternate Responsive Overrides ───────────────────────────────────── */
+@media (max-width: 900px) {
+  .ambience-split {
+    flex-direction: column;
+    gap: 3rem;
+  }
+  .ambience-text-col {
+    padding-right: 0;
+    align-items: center;
+  }
+  .ambience-text-col .section-subtitle,
+  .ambience-text-col .section-title {
+    text-align: center;
+  }
+  .ambience-quote {
+    border-left: none;
+    border-top: 1px solid rgba(253, 251, 247, 0.2);
+    border-bottom: 1px solid rgba(253, 251, 247, 0.2);
+    padding: 1.5rem 0;
+    text-align: center;
+    max-width: 500px;
+    margin: 1.5rem auto;
+  }
+  .philosophy-pillar {
+    flex-direction: column !important;
+    gap: 2rem;
+    text-align: center;
+  }
+  .pillar-visual {
+    flex: 0 0 100%;
+  }
+  .pillar-text {
+    flex: 0 0 100%;
+  }
+  .contact-details-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .contact-card {
+    padding: 1.5rem;
+  }
+  
+  .prop-cup {
+    bottom: 5%;
+    left: 4%;
+    transform: scale(0.7);
+  }
+  
+  .prop-leaf {
+    top: 5%;
+    right: 4%;
+    transform: scale(0.7);
   }
 }

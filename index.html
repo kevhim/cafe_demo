@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2a221f">
   <title>Cafe Slow — Crafted Coffee, Curated Spaces</title>
   <meta name="description" content="Cafe Slow — a sanctuary for digital nomads, dreamers, and slow-living enthusiasts.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="index.css?v=12">
-  <link rel="stylesheet" href="css/coffee-transition.css?v=12">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css?v=16">
+  <link rel="stylesheet" href="css/coffee-transition.css?v=16">
+  <link rel="stylesheet" href="css/brew-book.css?v=16">
 </head>
 <body>
 
@@ -72,24 +74,236 @@
       </script>
     </section>
 
+    <section id="brew-book-section" class="panel theme-espresso">
+      <div class="book-viewport">
+        <div class="book-cover-underlay"></div>
+        <div class="book-container" id="brew-book-container">
+          <!-- Dynamically populated via js/menu-renderer.js -->
+        </div>
+      </div>
+      
+      <!-- Direct Jump Navigation -->
+      <nav class="book-navigation">
+        <button class="book-nav-btn active" data-spread="0" data-label="espresso">Espresso</button>
+        <button class="book-nav-btn" data-spread="1" data-label="filter">Filter</button>
+        <button class="book-nav-btn" data-spread="2" data-label="coldbrew">Cold Brew</button>
+        <button class="book-nav-btn" data-spread="3" data-label="food">Food</button>
+      </nav>
+    </section>
+
     <section id="ambience" class="panel theme-terracotta">
-      <div class="content-wrapper">
-        <h2 class="section-title">The Ambience</h2>
-        <div class="placeholder-box"></div>
+      <!-- Steam Rise Transition Overlay (steam-path, wiper-cloth verification) -->
+      <div class="steam-transition-overlay" id="steam-transition-container">
+        <svg class="steam-transition-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path class="steam-transition-path path-1" d="M 25 100 Q 20 70 35 40 T 25 0" fill="none" stroke="#ebdccb" stroke-width="0.7" opacity="0.6" />
+          <path class="steam-transition-path path-2" d="M 50 100 Q 55 75 45 45 T 55 0" fill="none" stroke="#ebdccb" stroke-width="0.8" opacity="0.7" />
+          <path class="steam-transition-path path-3" d="M 75 100 Q 70 65 80 35 T 70 0" fill="none" stroke="#ebdccb" stroke-width="0.7" opacity="0.6" />
+        </svg>
+      </div>
+
+      <div class="ambience-background-text">SHIBUI</div>
+      
+      <div class="content-wrapper ambience-content">
+        <div class="ambience-split">
+          <div class="ambience-text-col">
+            <span class="section-subtitle">Spatial Experience</span>
+            <h2 class="section-title">The Ambience</h2>
+            <div class="scroll-highlight-text">
+              <span class="highlight-word">A</span>
+              <span class="highlight-word">sanctuary</span>
+              <span class="highlight-word">of</span>
+              <span class="highlight-word">quiet</span>
+              <span class="highlight-word">textures.</span>
+              <span class="highlight-word">We</span>
+              <span class="highlight-word">combine</span>
+              <span class="highlight-word">Scandinavian</span>
+              <span class="highlight-word">functionality</span>
+              <span class="highlight-word">with</span>
+              <span class="highlight-word">Japanese</span>
+              <span class="highlight-word">minimalism</span>
+              <span class="highlight-word">to</span>
+              <span class="highlight-word">create</span>
+              <span class="highlight-word">a</span>
+              <span class="highlight-word">space</span>
+              <span class="highlight-word">that</span>
+              <span class="highlight-word">breathes.</span>
+              <span class="highlight-word">Warm</span>
+              <span class="highlight-word">cedar</span>
+              <span class="highlight-word">wood,</span>
+              <span class="highlight-word">raw</span>
+              <span class="highlight-word">textured</span>
+              <span class="highlight-word">plaster</span>
+              <span class="highlight-word">walls,</span>
+              <span class="highlight-word">and</span>
+              <span class="highlight-word">soft</span>
+              <span class="highlight-word">low-angle</span>
+              <span class="highlight-word">lighting</span>
+              <span class="highlight-word">invite</span>
+              <span class="highlight-word">you</span>
+              <span class="highlight-word">to</span>
+              <span class="highlight-word">slow</span>
+              <span class="highlight-word">down</span>
+              <span class="highlight-word">and</span>
+              <span class="highlight-word">exist</span>
+              <span class="highlight-word">in</span>
+              <span class="highlight-word">the</span>
+              <span class="highlight-word">present.</span>
+            </div>
+            <blockquote class="ambience-quote">
+              "In simplicity lies the ultimate richness of details."
+              <cite>— Tadao Ando</cite>
+            </blockquote>
+          </div>
+          <div class="ambience-cards-col">
+            <div class="ambience-card card-1">
+              <div class="card-icon">
+                <svg viewBox="0 0 100 100" width="50" height="50">
+                  <path d="M 30 75 Q 50 68 70 75 M 35 60 Q 50 54 65 60 M 40 45 Q 50 40 60 45" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                  <path d="M 50 20 L 50 80" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2" />
+                </svg>
+              </div>
+              <h3 class="card-title">Tactility</h3>
+              <p class="card-desc">Natural linens, rough-hewn clay cups, and raw wooden surfaces reconnect you with the physical sensation of touch.</p>
+            </div>
+            <div class="ambience-card card-2">
+              <div class="card-icon">
+                <svg viewBox="0 0 100 100" width="50" height="50">
+                  <circle cx="50" cy="50" r="15" fill="currentColor" opacity="0.1" />
+                  <circle cx="50" cy="50" r="8" fill="currentColor" class="anim-glow" />
+                  <path d="M 50 15 L 50 25 M 50 75 L 50 85 M 15 50 L 25 50 M 75 50 L 85 50" fill="none" stroke="currentColor" stroke-width="1.2" />
+                </svg>
+              </div>
+              <h3 class="card-title">Soft Lighting</h3>
+              <p class="card-desc">Dappled sunlight filters through paper screens, complemented by warm amber filaments that cast a calm glow.</p>
+            </div>
+            <div class="ambience-card card-3">
+              <div class="card-icon">
+                <svg viewBox="0 0 100 100" width="50" height="50">
+                  <path d="M 20 50 C 35 35, 45 65, 60 50 C 70 40, 75 55, 80 50" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="anim-wave" />
+                  <circle cx="20" cy="50" r="3" fill="currentColor" />
+                  <circle cx="80" cy="50" r="3" fill="currentColor" />
+                </svg>
+              </div>
+              <h3 class="card-title">Slow Flow</h3>
+              <p class="card-desc">A carefully curated ambient soundtrack lets thoughts settle like sediment. No loud chatter, no rushing feet.</p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
     <section id="philosophy" class="panel theme-charcoal">
-      <div class="content-wrapper">
-        <h2 class="section-title">Our Philosophy</h2>
-        <p class="section-text">Slow living is not about doing everything at a snail's pace; it's about doing everything at the right speed.</p>
+      <div class="philosophy-background-text">MUJI</div>
+      <div class="content-wrapper philosophy-content">
+        <span class="section-subtitle">Our Ethos</span>
+        <h2 class="section-title">The Slow Philosophy</h2>
+        
+        <div class="philosophy-pillars-container">
+          <!-- Pillar 1 -->
+          <div class="philosophy-pillar" id="pillar-drip">
+            <div class="pillar-visual">
+              <svg viewBox="0 0 120 180" width="100" height="150" class="pillar-svg">
+                <!-- V60 Dripper Outline -->
+                <path d="M 35 45 L 85 45 L 60 90 Z" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <!-- Coffee Pot below -->
+                <path d="M 45 110 L 75 110 L 80 155 C 80 160, 40 160, 40 155 Z" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <!-- Pot Handle -->
+                <path d="M 45 120 C 35 120, 35 145, 45 145" fill="none" stroke="currentColor" stroke-width="1.2" />
+                <!-- Stand -->
+                <path d="M 30 100 L 90 100 M 60 90 L 60 100" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <!-- Animated Coffee Drop -->
+                <circle cx="60" cy="94" r="3.5" fill="#c08a7c" class="dripping-dot" />
+                <path d="M 60 115 L 60 145" fill="none" stroke="#c08a7c" stroke-width="1" stroke-dasharray="2 2" opacity="0.3" />
+              </svg>
+            </div>
+            <div class="pillar-text">
+              <h3 class="pillar-title">Savor the Process</h3>
+              <p class="pillar-desc">We believe in the beauty of patient extraction. Our pour-overs take exactly four minutes to bloom and drip, and we invite you to spend that time doing nothing but observing the transformation.</p>
+            </div>
+          </div>
+
+          <!-- Pillar 2 -->
+          <div class="philosophy-pillar" id="pillar-stones">
+            <div class="pillar-visual">
+              <svg viewBox="0 0 120 180" width="100" height="150" class="pillar-svg">
+                <!-- Stack of Balancing Stones -->
+                <ellipse cx="60" cy="155" rx="35" ry="12" fill="none" stroke="currentColor" stroke-width="1.5" class="stone-3" />
+                <ellipse cx="60" cy="125" rx="28" ry="10" fill="none" stroke="currentColor" stroke-width="1.5" class="stone-2" />
+                <ellipse cx="60" cy="98" rx="20" ry="8" fill="none" stroke="currentColor" stroke-width="1.5" class="stone-1" />
+                <ellipse cx="60" cy="76" rx="12" ry="6" fill="none" stroke="currentColor" stroke-width="1.5" class="stone-0" />
+                <!-- Balance indicator line -->
+                <line x1="60" y1="50" x2="60" y2="167" stroke="#c08a7c" stroke-width="1" stroke-dasharray="3 3" opacity="0.5" />
+              </svg>
+            </div>
+            <div class="pillar-text">
+              <h3 class="pillar-title">Reclaim Focus</h3>
+              <p class="pillar-desc">A deliberate sanctuary away from endless notifications. We encourage writing in journal spreads, reading tactile bound books, and holding conversations that do not compete with a screen.</p>
+            </div>
+          </div>
+
+          <!-- Pillar 3 -->
+          <div class="philosophy-pillar" id="pillar-wabisabi">
+            <div class="pillar-visual">
+              <svg viewBox="0 0 120 180" width="100" height="150" class="pillar-svg">
+                <!-- Imperfect Clay Bowl/Cup -->
+                <path d="M 30 70 C 30 130, 90 130, 90 70 Z" fill="none" stroke="currentColor" stroke-width="1.8" />
+                <ellipse cx="60" cy="70" rx="30" ry="6" fill="none" stroke="currentColor" stroke-width="1" />
+                <!-- Kintsugi Crack -->
+                <path id="kintsugi-path" d="M 45 74 Q 55 95 62 105 T 70 120" fill="none" stroke="#d4af37" stroke-width="1.5" stroke-linecap="round" />
+                <circle cx="70" cy="120" r="1.5" fill="#d4af37" />
+              </svg>
+            </div>
+            <div class="pillar-text">
+              <h3 class="pillar-title">Wabi-Sabi Beauty</h3>
+              <p class="pillar-desc">We celebrate cracks, rough glazes, and asymmetrical lines. Beauty is found in the worn, the imperfect, and the transient. Every cup has a distinct story to tell.</p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
     <section id="contact" class="panel theme-sage">
-      <div class="content-wrapper">
-        <h2 class="section-title">Find Us</h2>
-        <p class="section-text">A sanctuary for digital nomads, dreamers, and slow-living enthusiasts.</p>
+      <!-- Table Props Overlay (Behind Table Wipe) -->
+      <div class="table-props-container" id="table-props">
+        <div class="table-prop prop-cup">
+          <svg viewBox="0 0 100 100" width="80" height="80">
+            <circle cx="50" cy="50" r="32" fill="#2a221f" stroke="#ebdccb" stroke-width="1.5" />
+            <path d="M 72 45 C 80 45 80 55 72 55" fill="none" stroke="#ebdccb" stroke-width="3" stroke-linecap="round" />
+            <circle cx="50" cy="50" r="22" fill="#ebdccb" opacity="0.15" />
+          </svg>
+        </div>
+        <div class="table-prop prop-leaf">
+          <svg viewBox="0 0 120 120" width="100" height="100">
+            <path d="M 60 100 Q 50 60 60 20 Q 70 60 60 100" fill="#8fa89b" stroke="#fdfbf7" stroke-width="1" />
+            <path d="M 60 100 L 60 20" stroke="#fdfbf7" stroke-width="1" opacity="0.6" />
+            <path d="M 60 80 Q 52 75 52 75 M 60 70 Q 68 65 68 65 M 60 60 Q 52 55 52 55 M 60 50 Q 68 45 68 45" stroke="#fdfbf7" stroke-width="1" opacity="0.6" />
+          </svg>
+        </div>
+      </div>
+      
+      <div class="content-wrapper contact-content">
+        <span class="section-subtitle">Kyoto Sanctuary</span>
+        <h2 class="section-title">Slow Location</h2>
+        <p class="contact-desc">Nestled in the quiet temple streets of Kyoto. Walk slow, speak soft, and seek refuge from the digital rush.</p>
+        
+        <div class="contact-details-grid">
+          <div class="contact-card">
+            <span class="card-label">Sanctuary Address</span>
+            <p class="card-val">42 Slow Lane, Quiet District, Kyoto, Japan</p>
+          </div>
+          <div class="contact-card">
+            <span class="card-label">Slow Hours</span>
+            <p class="card-val">Tuesday – Sunday: 08:00 – 18:00<br>Closed Mondays for reflection</p>
+          </div>
+          <div class="contact-card">
+            <span class="card-label">Connect</span>
+            <p class="card-val">hello@cafeslow.com<br>+81 (0) 75 555 slow</p>
+          </div>
+        </div>
+        
+        <footer class="footer-credits">
+          <p>© 2026 Cafe Slow. All rights reserved. Crafted for digital nomads and dreamers.</p>
+        </footer>
       </div>
     </section>
   </main>
@@ -100,6 +314,9 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 
   <script>
+  // Disable right-click on the entire website
+  document.addEventListener('contextmenu', e => e.preventDefault());
+
   // ── Lenis + GSAP ─────────────────────────────────────────────────────────────
   gsap.registerPlugin(ScrollTrigger);
 
@@ -157,7 +374,7 @@
     logo.classList.toggle('dark-text', light);
     links.forEach(l => l.classList.toggle('dark-text', light));
   }
-  window.addEventListener('scroll', updateHeaderColor);
+  window.addEventListener('scroll', updateHeaderColor, { passive: true });
   updateHeaderColor();
 
   // ── Three.js: Coffee Bean Shower on Hero Section ──────────────────────────────
@@ -168,6 +385,29 @@
     heroTitle.innerHTML = heroTitle.textContent.trim().split('').map(ch =>
       ch === ' ' ? '<span class="space">&nbsp;</span>' : `<span class="letter">${ch}</span>`
     ).join('');
+
+    const letters = document.querySelectorAll('.hero-title .letter');
+    if (letters.length) {
+      gsap.from(letters, {
+        opacity: 0,
+        y: 40,
+        rotateX: -30,
+        stagger: 0.05,
+        duration: 1.2,
+        ease: "power3.out"
+      });
+    }
+
+    gsap.to(".hero-content", {
+      opacity: 0,
+      y: -80,
+      scrollTrigger: {
+        trigger: "#hero",
+        start: "top top",
+        end: "bottom 40%",
+        scrub: true
+      }
+    });
   }
 
 
@@ -187,6 +427,29 @@
   camera.position.set(0, 3.2, 4.2);
   const cameraTarget = new THREE.Vector3(0, -0.4, -0.5);
   camera.lookAt(cameraTarget);
+
+  // Link camera to scroll for 3D bean-shifting perspective exit
+  gsap.to(camera.position, {
+    y: 6.5,
+    z: 1.8,
+    scrollTrigger: {
+      trigger: "#hero",
+      start: "top top",
+      end: "bottom top",
+      scrub: true
+    }
+  });
+
+  gsap.to(cameraTarget, {
+    y: -2.5,
+    z: -3.5,
+    scrollTrigger: {
+      trigger: "#hero",
+      start: "top top",
+      end: "bottom top",
+      scrub: true
+    }
+  });
 
   // Canvas inside #hero — style explicitly in JS before appending so it never messes up flex layout
   const canvas = document.createElement('canvas');
@@ -465,6 +728,7 @@
     }
 
     beanMesh.instanceMatrix.needsUpdate = true;
+    camera.lookAt(cameraTarget);
     renderer.render(scene, camera);
   })();
 
@@ -487,8 +751,13 @@
   });
 
   </script>
-  <script src="js/coffee-cup.js?v=8"></script>
-  <script src="js/coffee-spill.js?v=8"></script>
-  <script src="js/text-contrast.js?v=8"></script>
+  <script src="js/menu-data.js?v=16"></script>
+  <script src="js/menu-renderer.js?v=16"></script>
+  <script src="js/menu-details.js?v=16"></script>
+  <script src="js/steam-particles.js?v=16"></script>
+  <script src="js/coffee-cup.js?v=16"></script>
+  <script src="js/coffee-spill.js?v=16"></script>
+  <script src="js/page-turn.js?v=16"></script>
+  <script src="js/text-contrast.js?v=16"></script>
 </body>
 </html>

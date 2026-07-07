@@ -57,6 +57,7 @@
       pin: true,
       scrub: 1.2, // Silky smooth slow trailing catch-up
       invalidateOnRefresh: true,
+      refreshPriority: 2, // High priority: refresh before elements below
       onUpdate: self => {
         if (!spillCircle) return;
         const progress = self.progress;
@@ -82,18 +83,5 @@
     initSpill();
   });
 
-  // Handle resizing dynamically
-  window.addEventListener('resize', () => {
-    initSpill();
-  });
-
-  // Export clean cleanup method for Phase 4
-  window.cleanupCoffeeSpill = function() {
-    if (scrollTriggerInstance) {
-      scrollTriggerInstance.kill();
-      scrollTriggerInstance = null;
-    }
-    const container = document.getElementById('coffee-spill-svg-container');
-    if (container) container.remove();
-  };
+  window.addEventListener('resize', initSpill, { passive: true });
 })();
